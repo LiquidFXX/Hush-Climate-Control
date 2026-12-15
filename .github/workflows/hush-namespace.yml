@@ -1,0 +1,44 @@
+name: Hush namespace migration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [development]
+    paths:
+      - ".github/workflows/hush-namespace.yml"
+      - "tools/migrate_hush_namespace.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hush-namespace-development
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.repository == 'LiquidFXX/Hush-Climate-Control' && github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Migrate namespace
+        run: |
+          if [ -d custom_components/hush_climate ]; then
+            echo "Already migrated"
+            exit 0
+          fi
+          python tools/migrate_hush_namespace.py --apply
+          git add -A
+          git diff --cached --stat
+      - name: Run existing logic tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: Commit tested migration to development
+        run: |
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Migrate integration and tests to Hush Climate namespace"
+          git push origin HEAD:development
