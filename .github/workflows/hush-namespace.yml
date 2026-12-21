@@ -9,14 +9,14 @@ on:
       - "tools/migrate_hush_namespace.py"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: hush-namespace-development
   cancel-in-progress: false
 
 jobs:
-  migrate:
+  package:
     if: github.repository == 'LiquidFXX/Hush-Climate-Control' && github.ref == 'refs/heads/development'
     runs-on: ubuntu-latest
     steps:
@@ -24,21 +24,36 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Migrate namespace
+      - name: Migrate namespace in build workspace
         run: |
-          if [ -d custom_components/hush_climate ]; then
-            echo "Already migrated"
-            exit 0
+          if [ ! -d custom_components/hush_climate ]; then
+            python tools/migrate_hush_namespace.py --apply
           fi
-          python tools/migrate_hush_namespace.py --apply
-          git add -A
-          git diff --cached --stat
       - name: Run existing logic tests
         run: python -m unittest discover -s tests -t . -v
-      - name: Commit tested migration to development
+      - name: Validate syntax and create local alpha archive
         run: |
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Migrate integration and tests to Hush Climate namespace"
-          git push origin HEAD:development
+          python -m compileall -q custom_components/hush_climate
+          python - <<'PY'
+          import json
+          import zipfile
+          from pathlib import Path
+          root = Path("custom_components/hush_climate")
+          manifest = json.loads((root / "manifest.json").read_text())
+          assert manifest["domain"] == "hush_climate"
+          assert manifest["version"] == "0.0.1a1"
+          assert (root / "LICENSE").is_file()
+          with zipfile.ZipFile("hush-climate-local-0.0.1a1.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+              for file in sorted(root.rglob("*")):
+                  if file.is_file() and "__pycache__" not in file.parts and file.suffix != ".pyc":
+                      archive.write(file, file.as_posix())
+          with zipfile.ZipFile("hush-climate-local-0.0.1a1.zip") as archive:
+              assert archive.testzip() is None
+              assert "custom_components/hush_climate/manifest.json" in archive.namelist()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hush-climate-local-0.0.1a1
+          path: hush-climate-local-0.0.1a1.zip
+          if-no-files-found: error
+          retention-days: 14
