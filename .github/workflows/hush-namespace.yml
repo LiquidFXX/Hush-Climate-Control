@@ -1,4 +1,4 @@
-name: Hush namespace migration
+name: Hush development validation
 
 on:
   workflow_dispatch:
@@ -7,9 +7,12 @@ on:
     paths:
       - ".github/workflows/hush-namespace.yml"
       - "tools/migrate_hush_namespace.py"
+      - "tools/hush-v0.1.0.patch"
+      - "custom_components/hush_climate/**"
+      - "tests/**"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: hush-namespace-development
@@ -24,14 +27,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Migrate namespace in build workspace
+      - name: Migrate and apply development changes
         run: |
           if [ ! -d custom_components/hush_climate ]; then
             python tools/migrate_hush_namespace.py --apply
           fi
-      - name: Run existing logic tests
+          if ! grep -q '"version": "0.1.0"' custom_components/hush_climate/manifest.json; then
+            git apply --check tools/hush-v0.1.0.patch
+            git apply tools/hush-v0.1.0.patch
+          fi
+      - name: Run existing and native cooling regression tests
         run: python -m unittest discover -s tests -t . -v
-      - name: Validate syntax and create local alpha archive
+      - name: Validate syntax and create local installation archive
         run: |
           python -m compileall -q custom_components/hush_climate
           python - <<'PY'
@@ -41,19 +48,32 @@ jobs:
           root = Path("custom_components/hush_climate")
           manifest = json.loads((root / "manifest.json").read_text())
           assert manifest["domain"] == "hush_climate"
-          assert manifest["version"] == "0.0.1a1"
+          assert manifest["version"] == "0.1.0"
           assert (root / "LICENSE").is_file()
-          with zipfile.ZipFile("hush-climate-local-0.0.1a1.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+          for file in root.rglob("*.json"):
+              json.loads(file.read_text())
+          with zipfile.ZipFile("hush-climate-local-0.1.0.zip", "w", zipfile.ZIP_DEFLATED) as archive:
               for file in sorted(root.rglob("*")):
                   if file.is_file() and "__pycache__" not in file.parts and file.suffix != ".pyc":
                       archive.write(file, file.as_posix())
-          with zipfile.ZipFile("hush-climate-local-0.0.1a1.zip") as archive:
+          with zipfile.ZipFile("hush-climate-local-0.1.0.zip") as archive:
               assert archive.testzip() is None
               assert "custom_components/hush_climate/manifest.json" in archive.namelist()
+              assert "custom_components/hush_climate/cooling.py" in archive.namelist()
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: hush-climate-local-0.0.1a1
-          path: hush-climate-local-0.0.1a1.zip
+          name: hush-climate-local-0.1.0
+          path: hush-climate-local-0.1.0.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+      - name: Commit validated sources to development only
+        run: |
+          find custom_components tests -type d -name __pycache__ -prune -exec rm -rf {} +
+          git add -A custom_components tests
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Materialize tested Hush Climate Control v0.1.0 sources"
+            git push origin HEAD:development
+          fi
