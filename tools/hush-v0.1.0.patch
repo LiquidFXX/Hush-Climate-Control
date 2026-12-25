@@ -1,5 +1,5 @@
 diff --git a/custom_components/hush_climate/config_flow.py b/custom_components/hush_climate/config_flow.py
-index deaa8fb..c87a4eb 100644
+index deaa8fb..503c63e 100644
 --- a/custom_components/hush_climate/config_flow.py
 +++ b/custom_components/hush_climate/config_flow.py
 @@ -21,6 +21,9 @@ from homeassistant.helpers import entity_registry as er
@@ -31,7 +31,7 @@ index deaa8fb..c87a4eb 100644
 +            and not d.get(CONF_TRV_BOOST) and not self._get_entry().options.get(CONF_BOILER_ENTITY)
 +            and device is not None and "cool" in (device.attributes.get("hvac_modes") or [])
 +        )
-+        if can_cool:
++        if can_cool or d.get(CONF_COOLING_ENABLED):
 +            fields[vol.Optional(CONF_COOLING_ENABLED, default=bool(d.get(CONF_COOLING_ENABLED, False)))] = _bool()
 +            cool = cooling_levels(self._data.get(CONF_COOLING_LEVELS))
 +            house = getattr(self._get_entry(), "runtime_data", None)
@@ -49,7 +49,7 @@ index deaa8fb..c87a4eb 100644
                  self._data[CONF_LEVELS] = {p: float(kept[f"temp_{p}"]) for p in PRESETS}
              else:
                  self._data.pop(CONF_LEVELS, None)
-+            if can_cool and CONF_COOLING_ENABLED in user_input:
++            if CONF_COOLING_ENABLED in user_input:
 +                self._data[CONF_COOLING_ENABLED] = bool(user_input[CONF_COOLING_ENABLED])
 +                kept_cool = self._kept({f"cool_{p}": user_input[f"cool_{p}"]
 +                                       for p in PRESETS if f"cool_{p}" in user_input})
@@ -579,7 +579,7 @@ index d8c0ae2..3ec7d0d 100644
              "preheat": _preheat(room, unit),
              "hold_until": iso(room.hold_until(dt_util.utcnow())),
 diff --git a/custom_components/hush_climate/strings.json b/custom_components/hush_climate/strings.json
-index ac5bdc7..12d4584 100644
+index ac5bdc7..1ca2962 100644
 --- a/custom_components/hush_climate/strings.json
 +++ b/custom_components/hush_climate/strings.json
 @@ -600,6 +600,13 @@
@@ -596,8 +596,94 @@ index ac5bdc7..12d4584 100644
              "temp_home": "Temperature of 'home'",
              "temp_sleep": "Temperature of 'sleep'",
              "temp_eco": "Temperature of 'eco'",
+@@ -609,6 +616,7 @@
+           },
+           "description": "The levels have fixed roles: home, sleep, eco (nearby), away (far / vacation), comfort and activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Eco preset: uses the eco level. Fixed temperature: the temperature is chosen on the next page (with Generic Thermostat the preset becomes none).",
+             "nearby_not_above_schedule": "Checked: when the schedule is lower than the nearby level or temperature, the lower one applies (being in town at night does not heat more than being home). Unchecked: the nearby level or temperature applies.",
+             "name_home": "How this level is called in the schedule and in the card. Leave the default name if you do not need another one.",
+diff --git a/custom_components/hush_climate/translations/cs.json b/custom_components/hush_climate/translations/cs.json
+index 388c5ad..dce2d4b 100644
+--- a/custom_components/hush_climate/translations/cs.json
++++ b/custom_components/hush_climate/translations/cs.json
+@@ -600,6 +600,13 @@
+             "device_away": "Předvolba termostatu pro „away“",
+             "device_comfort": "Předvolba termostatu pro „comfort“",
+             "device_activity": "Předvolba termostatu pro „activity“",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Teplota úrovně „home“",
+             "temp_sleep": "Teplota úrovně „sleep“",
+             "temp_eco": "Teplota úrovně „eco“",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Úrovně mají pevné role: home, sleep, eco (poblíž), away (daleko / dovolená), comfort a activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Předvolba Eco: použije úroveň eco. Pevná teplota: teplota se zvolí na další stránce (u Generic Thermostat se předvolba změní na none).",
+             "nearby_not_above_schedule": "Zaškrtnuto: když je rozvrh nižší než úroveň nebo teplota pro stav poblíž, platí nižší hodnota (pobyt ve městě v noci netopí víc než pobyt doma). Nezaškrtnuto: platí úroveň nebo teplota pro stav poblíž.",
+             "name_home": "Jak se tato úroveň jmenuje v rozvrhu a na kartě. Pokud jiný název nepotřebujete, ponechte výchozí.",
+diff --git a/custom_components/hush_climate/translations/da.json b/custom_components/hush_climate/translations/da.json
+index c8ba41f..bb00653 100644
+--- a/custom_components/hush_climate/translations/da.json
++++ b/custom_components/hush_climate/translations/da.json
+@@ -600,6 +600,13 @@
+             "device_away": "Termostatforudindstilling for 'away'",
+             "device_comfort": "Termostatforudindstilling for 'comfort'",
+             "device_activity": "Termostatforudindstilling for 'activity'",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperatur for 'home'",
+             "temp_sleep": "Temperatur for 'sleep'",
+             "temp_eco": "Temperatur for 'eco'",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Niveauerne har faste roller: home, sleep, eco (i nærheden), away (langt væk / ferie), comfort og activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Eco-forudindstilling: bruger eco-niveauet. Fast temperatur: temperaturen vælges på næste side (med Generic Thermostat bliver forudindstillingen ingen).",
+             "nearby_not_above_schedule": "Markeret: når tidsplanen er lavere end niveauet eller temperaturen for 'i nærheden', gælder den laveste værdi (at være i byen om natten varmer ikke mere end at være hjemme). Ikke markeret: niveauet eller temperaturen for 'i nærheden' gælder.",
+             "name_home": "Hvad dette niveau kaldes i tidsplanen og i kortet. Behold standardnavnet, hvis du ikke har brug for et andet.",
+diff --git a/custom_components/hush_climate/translations/de.json b/custom_components/hush_climate/translations/de.json
+index 944be4c..89b10fa 100644
+--- a/custom_components/hush_climate/translations/de.json
++++ b/custom_components/hush_climate/translations/de.json
+@@ -600,6 +600,13 @@
+             "device_away": "Thermostat-Preset für „away“",
+             "device_comfort": "Thermostat-Preset für „comfort“",
+             "device_activity": "Thermostat-Preset für „activity“",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperatur von „home“",
+             "temp_sleep": "Temperatur von „sleep“",
+             "temp_eco": "Temperatur von „eco“",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Die Stufen haben feste Rollen: home, sleep, eco (in der Nähe), away (weit weg / Urlaub), comfort und activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Eco-Preset: nutzt die Stufe eco. Feste Temperatur: Die Temperatur wählst du auf der nächsten Seite (mit Generic Thermostat wird das Preset zu none).",
+             "nearby_not_above_schedule": "Aktiviert: Liegt der Zeitplan niedriger als die Stufe oder Temperatur für „in der Nähe“, gilt der niedrigere Wert (nachts in der Stadt zu sein heizt nicht mehr, als zu Hause zu sein). Deaktiviert: Es gilt die Stufe oder Temperatur für „in der Nähe“.",
+             "name_home": "So heißt diese Stufe im Zeitplan und in der Karte. Lass den Standardnamen, wenn du keinen anderen brauchst.",
 diff --git a/custom_components/hush_climate/translations/en-GB.json b/custom_components/hush_climate/translations/en-GB.json
-index 903d190..f56624c 100644
+index 903d190..8b88c13 100644
 --- a/custom_components/hush_climate/translations/en-GB.json
 +++ b/custom_components/hush_climate/translations/en-GB.json
 @@ -600,6 +600,13 @@
@@ -614,8 +700,16 @@ index 903d190..f56624c 100644
              "temp_home": "Temperature of 'home'",
              "temp_sleep": "Temperature of 'sleep'",
              "temp_eco": "Temperature of 'eco'",
+@@ -609,6 +616,7 @@
+           },
+           "description": "The levels have fixed roles: home, sleep, eco (nearby), away (far / holiday), comfort and activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Eco preset: uses the eco level. Fixed temperature: the temperature is chosen on the next page (with Generic Thermostat the preset becomes none).",
+             "nearby_not_above_schedule": "Checked: when the schedule is lower than the nearby level or temperature, the lower one applies (being in town at night does not heat more than being home). Unchecked: the nearby level or temperature applies.",
+             "name_home": "How this level is called in the schedule and in the card. Leave the default name if you do not need another one.",
 diff --git a/custom_components/hush_climate/translations/en.json b/custom_components/hush_climate/translations/en.json
-index ac5bdc7..12d4584 100644
+index ac5bdc7..1ca2962 100644
 --- a/custom_components/hush_climate/translations/en.json
 +++ b/custom_components/hush_climate/translations/en.json
 @@ -600,6 +600,13 @@
@@ -632,6 +726,274 @@ index ac5bdc7..12d4584 100644
              "temp_home": "Temperature of 'home'",
              "temp_sleep": "Temperature of 'sleep'",
              "temp_eco": "Temperature of 'eco'",
+@@ -609,6 +616,7 @@
+           },
+           "description": "The levels have fixed roles: home, sleep, eco (nearby), away (far / vacation), comfort and activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Eco preset: uses the eco level. Fixed temperature: the temperature is chosen on the next page (with Generic Thermostat the preset becomes none).",
+             "nearby_not_above_schedule": "Checked: when the schedule is lower than the nearby level or temperature, the lower one applies (being in town at night does not heat more than being home). Unchecked: the nearby level or temperature applies.",
+             "name_home": "How this level is called in the schedule and in the card. Leave the default name if you do not need another one.",
+diff --git a/custom_components/hush_climate/translations/es.json b/custom_components/hush_climate/translations/es.json
+index 63bd469..b0b7516 100644
+--- a/custom_components/hush_climate/translations/es.json
++++ b/custom_components/hush_climate/translations/es.json
+@@ -600,6 +600,13 @@
+             "device_away": "Preajuste del termostato para 'away'",
+             "device_comfort": "Preajuste del termostato para 'comfort'",
+             "device_activity": "Preajuste del termostato para 'activity'",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperatura de 'home'",
+             "temp_sleep": "Temperatura de 'sleep'",
+             "temp_eco": "Temperatura de 'eco'",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Los niveles tienen funciones fijas: home, sleep, eco (cerca), away (lejos / vacaciones), comfort y activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Preajuste Eco: usa el nivel eco. Temperatura fija: la temperatura se elige en la página siguiente (con Generic Thermostat el preajuste pasa a ser none).",
+             "nearby_not_above_schedule": "Marcado: cuando la programación es más baja que el nivel o la temperatura de cerca, se aplica la más baja (estar en la ciudad por la noche no calienta más que estar en casa). Sin marcar: se aplica el nivel o la temperatura de cerca.",
+             "name_home": "Cómo se llama este nivel en la programación y en la tarjeta. Deja el nombre predeterminado si no necesitas otro.",
+diff --git a/custom_components/hush_climate/translations/fr.json b/custom_components/hush_climate/translations/fr.json
+index 307b747..198f74c 100644
+--- a/custom_components/hush_climate/translations/fr.json
++++ b/custom_components/hush_climate/translations/fr.json
+@@ -600,6 +600,13 @@
+             "device_away": "Préréglage du thermostat pour « away »",
+             "device_comfort": "Préréglage du thermostat pour « comfort »",
+             "device_activity": "Préréglage du thermostat pour « activity »",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Température de « home »",
+             "temp_sleep": "Température de « sleep »",
+             "temp_eco": "Température de « eco »",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Les niveaux ont des rôles fixes : home, sleep, eco (à proximité), away (loin / vacances), comfort et activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Préréglage Eco : utilise le niveau eco. Température fixe : la température se choisit à la page suivante (avec Generic Thermostat, le préréglage devient none).",
+             "nearby_not_above_schedule": "Coché : quand le planning est plus bas que le niveau ou la température « à proximité », c'est le plus bas qui s'applique (être en ville la nuit ne chauffe pas plus qu'être à la maison). Décoché : le niveau ou la température « à proximité » s'applique.",
+             "name_home": "Le nom de ce niveau dans le planning et dans la carte. Gardez le nom par défaut si vous n'en avez pas besoin d'un autre.",
+diff --git a/custom_components/hush_climate/translations/hu.json b/custom_components/hush_climate/translations/hu.json
+index 2e5deba..8444838 100644
+--- a/custom_components/hush_climate/translations/hu.json
++++ b/custom_components/hush_climate/translations/hu.json
+@@ -600,6 +600,13 @@
+             "device_away": "Termosztát előbeállítása az „away” szinthez",
+             "device_comfort": "Termosztát előbeállítása a „comfort” szinthez",
+             "device_activity": "Termosztát előbeállítása az „activity” szinthez",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "A „home” hőmérséklete",
+             "temp_sleep": "A „sleep” hőmérséklete",
+             "temp_eco": "Az „eco” hőmérséklete",
+@@ -609,6 +616,7 @@
+           },
+           "description": "A szintek szerepe rögzített: home, sleep, eco (a közelben), away (távol / szabadság), comfort és activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Eco előbeállítás: az eco szintet használja. Rögzített hőmérséklet: a hőmérsékletet a következő oldalon adod meg (Generic Thermostat esetén az előbeállítás „none” lesz).",
+             "nearby_not_above_schedule": "Bejelölve: ha az ütemezés alacsonyabb, mint a „közelben” szint vagy hőmérséklet, az alacsonyabb érvényes (éjjel a városban lenni nem fűt többet, mint otthon lenni). Nincs bejelölve: a „közelben” szint vagy hőmérséklet érvényes.",
+             "name_home": "Így hívják ezt a szintet az ütemezésben és a kártyán. Ha nincs szükséged másik névre, hagyd az alapértelmezettet.",
+diff --git a/custom_components/hush_climate/translations/it.json b/custom_components/hush_climate/translations/it.json
+index 942e626..b080ef6 100644
+--- a/custom_components/hush_climate/translations/it.json
++++ b/custom_components/hush_climate/translations/it.json
+@@ -600,6 +600,13 @@
+             "device_away": "Preset del termostato per 'away'",
+             "device_comfort": "Preset del termostato per 'comfort'",
+             "device_activity": "Preset del termostato per 'activity'",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperatura di 'home'",
+             "temp_sleep": "Temperatura di 'sleep'",
+             "temp_eco": "Temperatura di 'eco'",
+@@ -609,6 +616,7 @@
+           },
+           "description": "I livelli hanno ruoli fissi: home, sleep, eco (vicino), away (lontano / vacanza), comfort e activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Preset Eco: usa il livello eco. Temperatura fissa: la temperatura si sceglie nella pagina successiva (con Generic Thermostat il preset diventa none).",
+             "nearby_not_above_schedule": "Selezionato: quando il programma è più basso del livello o della temperatura 'vicino', vale il più basso (stare in città di notte non scalda più che stare a casa). Non selezionato: vale il livello o la temperatura 'vicino'.",
+             "name_home": "Come si chiama questo livello nel programma e nella scheda. Lascia il nome predefinito se non te ne serve un altro.",
+diff --git a/custom_components/hush_climate/translations/nl.json b/custom_components/hush_climate/translations/nl.json
+index 9b2c5ac..f9baa3a 100644
+--- a/custom_components/hush_climate/translations/nl.json
++++ b/custom_components/hush_climate/translations/nl.json
+@@ -600,6 +600,13 @@
+             "device_away": "Thermostaat-preset voor 'away'",
+             "device_comfort": "Thermostaat-preset voor 'comfort'",
+             "device_activity": "Thermostaat-preset voor 'activity'",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperatuur van 'home'",
+             "temp_sleep": "Temperatuur van 'sleep'",
+             "temp_eco": "Temperatuur van 'eco'",
+@@ -609,6 +616,7 @@
+           },
+           "description": "De niveaus hebben vaste rollen: home, sleep, eco (in de buurt), away (ver weg / vakantie), comfort en activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Eco-preset: gebruikt het niveau eco. Vaste temperatuur: de temperatuur kies je op de volgende pagina (met Generic Thermostat wordt de preset none).",
+             "nearby_not_above_schedule": "Aangevinkt: als het schema lager is dan het niveau of de temperatuur voor 'in de buurt', geldt de laagste ('s nachts in de stad zijn verwarmt niet meer dan thuis zijn). Niet aangevinkt: het niveau of de temperatuur voor 'in de buurt' geldt.",
+             "name_home": "Zo heet dit niveau in het schema en in de kaart. Laat de standaardnaam staan als je geen andere nodig hebt.",
+diff --git a/custom_components/hush_climate/translations/pl.json b/custom_components/hush_climate/translations/pl.json
+index aa1be00..5d60bea 100644
+--- a/custom_components/hush_climate/translations/pl.json
++++ b/custom_components/hush_climate/translations/pl.json
+@@ -600,6 +600,13 @@
+             "device_away": "Preset termostatu dla „away”",
+             "device_comfort": "Preset termostatu dla „comfort”",
+             "device_activity": "Preset termostatu dla „activity”",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperatura poziomu „home”",
+             "temp_sleep": "Temperatura poziomu „sleep”",
+             "temp_eco": "Temperatura poziomu „eco”",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Poziomy mają stałe role: home, sleep, eco (w pobliżu), away (daleko / wyjazd), comfort i activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Poziom eco: używa poziomu eco. Stała temperatura: temperatura wybierana jest na kolejnej stronie (dla Generic Thermostat preset ustawia się na none).",
+             "nearby_not_above_schedule": "Zaznaczone: gdy harmonogram ma niższą temperaturę niż poziom lub temperatura dla stanu w pobliżu, obowiązuje niższa (pobyt w mieście w nocy nie grzeje mocniej niż pobyt w domu). Odznaczone: obowiązuje poziom lub temperatura dla stanu w pobliżu.",
+             "name_home": "Nazwa tego poziomu w harmonogramie i na karcie. Pozostaw domyślną, jeśli nie potrzebujesz innej.",
+diff --git a/custom_components/hush_climate/translations/ro.json b/custom_components/hush_climate/translations/ro.json
+index 04ce859..da18cce 100644
+--- a/custom_components/hush_climate/translations/ro.json
++++ b/custom_components/hush_climate/translations/ro.json
+@@ -600,6 +600,13 @@
+             "device_away": "Presetul termostatului pentru „away”",
+             "device_comfort": "Presetul termostatului pentru „comfort”",
+             "device_activity": "Presetul termostatului pentru „activity”",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperatura pentru „home”",
+             "temp_sleep": "Temperatura pentru „sleep”",
+             "temp_eco": "Temperatura pentru „eco”",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Nivelurile au roluri fixe: home, sleep, eco (aproape), away (departe / vacanță), comfort și activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Preset eco: folosește nivelul eco. Temperatură fixă: temperatura se alege pe pagina următoare (cu Generic Thermostat, presetul devine none).",
+             "nearby_not_above_schedule": "Bifat: când programul e mai jos decât nivelul sau temperatura pentru nearby, se aplică cea mai mică (în oraș noaptea nu se încălzește mai mult decât acasă). Nebifat: se aplică nivelul sau temperatura pentru nearby.",
+             "name_home": "Cum se numește nivelul în program și în card. Lasă numele implicit dacă nu ai nevoie de altul.",
+diff --git a/custom_components/hush_climate/translations/ru.json b/custom_components/hush_climate/translations/ru.json
+index 4428db8..303aeda 100644
+--- a/custom_components/hush_climate/translations/ru.json
++++ b/custom_components/hush_climate/translations/ru.json
+@@ -706,6 +706,13 @@
+             "device_away": "Предустановка термостата для «away»",
+             "device_comfort": "Предустановка термостата для «comfort»",
+             "device_activity": "Предустановка термостата для «activity»",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Температура «home»",
+             "temp_sleep": "Температура «sleep»",
+             "temp_eco": "Температура «eco»",
+@@ -715,6 +722,7 @@
+           },
+           "description": "Уровни имеют фиксированные роли: home, sleep, eco (рядом), away (далеко / отпуск), comfort и activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Предустановка eco: используется уровень eco. Фиксированная температура: температура выбирается на следующей странице (с универсальным термостатом предустановка становится «нет»).",
+             "nearby_not_above_schedule": "Отмечено: когда расписание ниже уровня или температуры «Рядом», применяется меньшее (быть в городе ночью не греет сильнее, чем быть дома). Не отмечено: применяется уровень или температура «Рядом».",
+             "name_home": "Как этот уровень называется в расписании и в карточке. Оставьте имя по умолчанию, если другое не нужно.",
+diff --git a/custom_components/hush_climate/translations/sv.json b/custom_components/hush_climate/translations/sv.json
+index c54a8d7..7205565 100644
+--- a/custom_components/hush_climate/translations/sv.json
++++ b/custom_components/hush_climate/translations/sv.json
+@@ -600,6 +600,13 @@
+             "device_away": "Termostatens förinställning för away",
+             "device_comfort": "Termostatens förinställning för comfort",
+             "device_activity": "Termostatens förinställning för activity",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperatur för home",
+             "temp_sleep": "Temperatur för sleep",
+             "temp_eco": "Temperatur för eco",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Temperaturnivåerna har fasta roller: home, sleep, eco (närområdet), away (utanför närområdet eller vid semester), comfort och activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Eco-förinställning: använder nivån eco. Fast temperatur: välj temperatur i nästa steg. Med Generic Thermostat används då ingen förinställning.",
+             "nearby_not_above_schedule": "På: om schemat anger en lägre temperatur än inställningen för närområdet används schemat. Då blir det till exempel inte varmare för att någon är i stan än när någon är hemma på natten. Av: inställningen för närområdet gäller.",
+             "name_home": "Namn som används för temperaturnivån i schemat och på kortet. Behåll standardnamnet om du inte behöver ett eget.",
+diff --git a/custom_components/hush_climate/translations/uk.json b/custom_components/hush_climate/translations/uk.json
+index 02f8ba8..31b7b92 100644
+--- a/custom_components/hush_climate/translations/uk.json
++++ b/custom_components/hush_climate/translations/uk.json
+@@ -600,6 +600,13 @@
+             "device_away": "Пресет термостата для «away»",
+             "device_comfort": "Пресет термостата для «comfort»",
+             "device_activity": "Пресет термостата для «activity»",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Температура «home»",
+             "temp_sleep": "Температура «sleep»",
+             "temp_eco": "Температура «eco»",
+@@ -609,6 +616,7 @@
+           },
+           "description": "Рівні мають фіксоване призначення: home, sleep, eco (поруч), away (далеко / відпустка), comfort та activity.",
+           "data_description": {
++            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+             "nearby_mode": "Пресет eco: використовується рівень eco. Фіксована температура: її можна вибрати на наступній сторінці (для Generic Thermostat пресет стає порожнім).",
+             "nearby_not_above_schedule": "Увімкнено: якщо розклад задає нижчу температуру, ніж рівень або температура режиму «Поруч», застосовується нижче значення (перебування в місті вночі не означає сильніше опалення, ніж удома). Вимкнено: застосовується рівень або температура режиму «Поруч».",
+             "name_home": "Назва цього рівня в розкладі та картці. Залиште типову назву, якщо не потрібна інша.",
 diff --git a/custom_components/hush_climate/www/hcc/card.js b/custom_components/hush_climate/www/hcc/card.js
 index 421389f..2da094f 100644
 --- a/custom_components/hush_climate/www/hcc/card.js
