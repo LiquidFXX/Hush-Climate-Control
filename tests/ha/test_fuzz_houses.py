@@ -50,16 +50,16 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
-from custom_components.advanced_climate.diagnostics import async_get_config_entry_diagnostics
-from custom_components.advanced_climate.websocket import HISTORY, WEEK, ws_history, ws_week
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
+from custom_components.hush_climate.diagnostics import async_get_config_entry_diagnostics
+from custom_components.hush_climate.websocket import HISTORY, WEEK, ws_history, ws_week
 
-# 16 houses in every run; more before a release: SHC_FUZZ_SEEDS=96 pytest ...
-SEEDS = list(range(int(os.environ.get("SHC_FUZZ_SEEDS", "16"))))
-# Some seeds only, with the debug log of the integration in a failure: SHC_FUZZ_ONLY=10,56
-if os.environ.get("SHC_FUZZ_ONLY"):
-    SEEDS = [int(x) for x in os.environ["SHC_FUZZ_ONLY"].split(",")]
-DEBUG = bool(os.environ.get("SHC_FUZZ_ONLY"))
+# 16 houses in every run; more before a release: HCC_FUZZ_SEEDS=96 pytest ...
+SEEDS = list(range(int(os.environ.get("HCC_FUZZ_SEEDS", "16"))))
+# Some seeds only, with the debug log of the integration in a failure: HCC_FUZZ_ONLY=10,56
+if os.environ.get("HCC_FUZZ_ONLY"):
+    SEEDS = [int(x) for x in os.environ["HCC_FUZZ_ONLY"].split(",")]
+DEBUG = bool(os.environ.get("HCC_FUZZ_ONLY"))
 STEPS = 2 * 144  # two days of 10 minutes
 PRESET_TEMPS = {"Comfort": 21.0, "Eco": 18.0, "Away": 15.0, "Boost": 30.0}
 GT_TEMPS = {"home": 21.5, "eco": 18.0, "away": 16.0, "sleep": 19.0, "comfort": 22.0}
@@ -673,7 +673,7 @@ async def test_random_houses_lived_in(
     )
     _install_services(hass, world)
     caplog.set_level(
-        logging.DEBUG if DEBUG else logging.WARNING, logger="custom_components.advanced_climate"
+        logging.DEBUG if DEBUG else logging.WARNING, logger="custom_components.hush_climate"
     )
     _physics(hass, world, 3.0)
     entries = []

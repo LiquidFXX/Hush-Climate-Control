@@ -18,7 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
 
 # The limits of every number field, by (step, field): (min, max, step, unit).
 # A field added to a form is added here too; the guide and the configurator
@@ -117,7 +117,7 @@ TRANSLATIONS = {
         (
             Path(__file__).resolve().parents[2]
             / "custom_components"
-            / "advanced_climate"
+            / "hush_climate"
             / "translations"
             / f"{lang}.json"
         ).read_text()
@@ -144,7 +144,7 @@ def _numbers(result: dict) -> None:
             config.get("unit_of_measurement"),
         )
         SEEN_NUMBERS[(result["step_id"], key)] = limits
-        if os.environ.get("SHC_DUMP_NUMBERS"):
+        if os.environ.get("HCC_DUMP_NUMBERS"):
             print("NUMBER", repr((result["step_id"], key)), repr(limits))
         expected = NUMBER_LIMITS.get((result["step_id"], key))
         assert expected is not None, (

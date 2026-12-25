@@ -13,8 +13,8 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from pytest_homeassistant_custom_component.common import async_mock_service
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_SCENARIO
-from custom_components.advanced_climate.learning import ThermalLearner, ThermalModel
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_SCENARIO
+from custom_components.hush_climate.learning import ThermalLearner, ThermalModel
 from tests.ha.test_ha_devices import _house, _unload
 from tests.ha.test_ha_setup import _setup, _tick
 from tests.ha.test_scenarios import _choose

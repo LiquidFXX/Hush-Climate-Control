@@ -21,6 +21,6 @@ def calls_waited_for_long(monkeypatch):
     happens in Home Assistant (its clock does not jump). The tests of the limit
     set their own.
     """
-    from custom_components.advanced_climate import util
+    from custom_components.hush_climate import util
 
     monkeypatch.setattr(util, "CALL_TIMEOUT_SECONDS", 24 * 3600.0)

@@ -143,7 +143,7 @@ async def test_a_removed_house_leaves_no_saved_state(
     hass.states.async_set("input_boolean.heater", "off")
     entry = await _house(hass, freezer, [("Living", ROOM)])
     await _tick(hass, freezer, 3600)  # saved by now
-    key = f"advanced_climate.{entry.entry_id}"
+    key = f"hush_climate.{entry.entry_id}"
     assert key in hass_storage
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
@@ -190,7 +190,7 @@ async def test_a_refused_room_leaves_the_other_rooms_as_they_were(
     before = entry.subentries[office.id].data.get("schedule")
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
-            "advanced_climate",
+            "hush_climate",
             "set_schedule",
             {"room": "Office", "entity_id": [kitchen_entity], "schedule": "workday: 00:00 eco"},
             blocking=True,
@@ -299,7 +299,7 @@ async def test_no_effect_expects_with_the_outdoor_temperature_measured_meanwhile
 ) -> None:
     """Started at 0 °C outside, then -10 °C: the expected rise is worked out with
     the mean measured over the watched hours, not with the start."""
-    from custom_components.advanced_climate.learning import ThermalLearner, ThermalModel
+    from custom_components.hush_climate.learning import ThermalLearner, ThermalModel
     from tests.ha.test_ha_setup import _setup
     from tests.ha.test_ha_setup import _tick as tick
 

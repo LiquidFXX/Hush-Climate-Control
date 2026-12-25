@@ -8,7 +8,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import Context, HomeAssistant
 from pytest_homeassistant_custom_component.common import async_mock_service
 
-from custom_components.advanced_climate.const import DOMAIN
+from custom_components.hush_climate.const import DOMAIN
 from tests.ha.test_ha_devices import _house, _room, _tick, _unload
 
 HP = {

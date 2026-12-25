@@ -1,0 +1,1372 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hush Climate Control",
+        "description": "Creează casa. Camerele se adaugă apoi cu „Adaugă cameră”; restul opțiunilor sunt în opțiunile integrării.",
+        "data": {
+          "temperature_unit": "Unitatea de temperatură",
+          "name": "Nume",
+          "persons": "Persoane",
+          "nearby_zones": "Zone apropiate",
+          "home_rule": "Starea casei e „acasă” când"
+        },
+        "data_description": {
+          "temperature_unit": "Toate temperaturile acestei case se introduc și se afișează în această unitate. Se poate schimba mai târziu din Reconfigurează; valorile sunt convertite.",
+          "name": "Apare pe dispozitive și în card.",
+          "persons": "Persoanele a căror locație decide acasă / aproape / departe. Lasă gol doar dacă prezența nu contează: starea casei e atunci mereu „acasă” și decide doar programul.",
+          "nearby_zones": "Zonele în care starea casei e „aproape” (eco), de ex. orașul. În afara casei și a zonelor = „departe” (away). Lasă gol dacă vrei doar acasă / departe.",
+          "home_rule": "„Cel puțin o persoană” se potrivește majorității. „Toți” coboară încălzirea imediat ce pleacă cineva."
+        }
+      },
+      "reconfigure": {
+        "title": "Unitatea de temperatură",
+        "description": "Toate temperaturile acestei case (setări, niveluri, card) sunt afișate în această unitate. Valorile sunt convertite, nu trebuie introduse din nou.",
+        "data": {
+          "temperature_unit": "Unitatea de temperatură"
+        },
+        "data_description": {
+          "temperature_unit": "Toate temperaturile acestei case se introduc și se afișează în această unitate. Se poate schimba mai târziu din Reconfigurează; valorile sunt convertite."
+        }
+      },
+      "heating": {
+        "title": "Încălzirea întregii case",
+        "data": {
+          "source": "Încălzită prin"
+        },
+        "description": "Termostatul (sau releul) care încălzește singur toată locuința. Devine zona {zone} și folosește toate opțiunile casei. Dacă încăperile se încălzesc separat (TRV-uri pe calorifere, radiatoare, aer condiționat), alegeți „Fiecare cameră se încălzește separat” și adăugați fiecare cameră cu „Adaugă cameră”.",
+        "data_description": {
+          "source": "Ce încălzește toată casa: un Generic Thermostat, alt termostat (Nest, Tado, Hive…) sau un releu care pornește centrala. „Fiecare cameră se încălzește separat” când niciun dispozitiv nu încălzește singur toată locuința: TRV-uri sau robinete pe calorifere, radiatoare electrice, aer condiționat, zone de încălzire în pardoseală; fiecare cameră se adaugă apoi cu dispozitivul ei, iar cu TRV-uri releul centralei (sau termostatul care o pornește) se alege ca sursă de căldură."
+        }
+      },
+      "heating_devices": {
+        "title": "Dispozitive",
+        "data": {
+          "climates": "Termostate",
+          "switches": "Comutatoare (relee)",
+          "command_mode": "Comandă",
+          "trv_boost": "Încălzește după senzorii camerelor"
+        },
+        "data_description": {
+          "climates": "Termostatul care comandă centrala, de ex. entitatea Generic Thermostat (climate.climate).",
+          "switches": "Doar când un releu încălzește casa direct, fără termostat.",
+          "command_mode": "Doar pentru alte termostate decât Generic Thermostat. Diferența e explicată la setările camerei.",
+          "trv_boost": "Cât casa cere căldură (după senzorii ei de temperatură, cu histerezisul), termostatul sau TRV-urile primesc Temperatura cât încălzește (implicit temperatura maximă a casei), ca să încălzească până se face cald; în rest primesc ținta. Util când dispozitivul măsoară într-un loc nepotrivit (un termostat pe hol, un TRV lângă calorifer). Are nevoie de un senzor de temperatură. Doar cu comanda Temperatură. Nu e același lucru cu „Pornește și oprește sursa prin temperatura ei”: aceea e pentru un termostat care doar pornește centrala pentru camere cu TRV-urile lor (atunci se alege „Fiecare cameră se încălzește separat” și termostatul ca sursă de căldură)."
+        }
+      },
+      "heating_on_off": {
+        "title": "Comandă pornit / oprit",
+        "data": {
+          "temperature_sensors": "Senzori de temperatură",
+          "hysteresis": "Histerezis",
+          "min_on_minutes": "Timp minim pornit",
+          "min_off_minutes": "Timp minim oprit",
+          "inertia_control": "Folosește inerția învățată"
+        },
+        "description": "Integrarea pornește și oprește încălzirea în jurul țintei.",
+        "data_description": {
+          "temperature_sensors": "Senzori din cameră, folosiți în locul senzorului termostatului (mai exacți când termostatul e lângă o sursă de căldură). Lasă gol ca să folosești senzorul termostatului; la relee sunt necesari, releul nu are senzor.",
+          "hysteresis": "Încălzirea pornește sub țintă minus această valoare și se oprește peste țintă plus această valoare.",
+          "min_on_minutes": "Timp minim pornit. 0 pentru încălzitoare cărora nu le strică pornirile scurte.",
+          "min_off_minutes": "Timp minim oprit între două porniri.",
+          "inertia_control": "După ce camera a învățat cât de încet reacționează încălzirea, încălzirea se oprește puțin mai devreme când căldura deja dată ar duce camera până la limita de sus a histerezisului și pornește puțin mai devreme când camera ar coborî la limita de jos înainte să ajungă căldura. Limitele histerezisului rămân valabile. Cel mai util la încălzirea lentă (calorifere din fontă, încălzire în pardoseală). Oprit: decide doar histerezisul."
+        }
+      },
+      "heating_thermostat": {
+        "title": "Termostat",
+        "data": {
+          "hysteresis": "Histerezis"
+        },
+        "description": "Termostatul ține temperatura; integrarea doar trimite nivelul sau temperatura.",
+        "data_description": {
+          "hysteresis": "Acest termostat nu raportează când încălzește (fără hvac_action): se consideră că încălzește de la atât sub temperatura setată până la atât peste ea, ca un releu. Se folosește pentru cererea de căldură, centrală, timpul de încălzire, învățare și ca toleranță a opririi anticipate."
+        }
+      },
+      "heating_boost": {
+        "title": "Încălzire după senzorii camerelor",
+        "description": "Cât casa cere căldură, termostatul (sau TRV-urile) primesc temperatura de mai jos, în rest ținta. Casa cere căldură de la ținta minus histerezisul până la ținta plus histerezisul, măsurat de senzorii ei.",
+        "data": {
+          "temperature_sensors": "Senzori de temperatură",
+          "trv_boost_temperature": "Temperatura cât încălzește",
+          "hysteresis": "Histerezis",
+          "inertia_control": "Folosește inerția învățată"
+        },
+        "data_description": {
+          "temperature_sensors": "Senzorii din camerele casei: cererea de căldură se decide după ei, nu după senzorul termostatului sau al TRV-urilor.",
+          "trv_boost_temperature": "Trimisă termostatului (sau TRV-urilor) cât casa cere căldură, niciodată sub țintă și niciodată peste temperatura maximă a casei sau a dispozitivului. Gol = temperatura maximă a casei.",
+          "hysteresis": "Casa cere căldură sub ținta minus această valoare și se oprește peste ținta plus această valoare, măsurat de senzorii ei.",
+          "inertia_control": "După ce casa a învățat cât de încet reacționează încălzirea, temperatura mai mare se termină puțin mai devreme când căldura deja dată ar duce singură casa până la limita de sus a histerezisului și începe puțin mai devreme când casa ar coborî la limita de jos înainte să ajungă căldura. Banda rămâne limita. Oprit: decide doar histerezisul."
+        }
+      }
+    },
+    "error": {
+      "no_devices": "Alege cel puțin un dispozitiv.",
+      "sensor_required": "Releele au nevoie de un senzor de temperatură al camerei.",
+      "entity_in_room": "{entity} e deja comandat de {owner}. Un dispozitiv poate fi comandat de o singură cameră.",
+      "entity_is_source": "{entity} e sursa de căldură a casei {owner}. Nu poate fi și dispozitivul unei camere.",
+      "entity_is_gt_heater": "{entity} e releul unui Generic Thermostat folosit de {owner}. Nu poate fi comandat și aici.",
+      "room_sensor_is_outdoor": "{entity} e senzorul exterior al casei {owner}. Alege un senzor din cameră.",
+      "boost_sensor_required": "Încălzirea după senzorii camerelor are nevoie de un senzor de temperatură.",
+      "boost_temperature_only": "Încălzirea după senzorii camerelor merge doar cu comanda Temperatură.",
+      "entity_is_circuit": "{entity} e releul unui circuit al casei {owner}. Nu poate fi și dispozitivul unei camere sau alt circuit."
+    },
+    "abort": {
+      "reconfigure_successful": "Salvat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opțiuni Hush Climate Control",
+        "menu_options": {
+          "heating": "Încălzirea întregii case",
+          "presence": "Prezență",
+          "calendar": "Zile lucrătoare și calendar",
+          "weather": "Vreme și sezon",
+          "energy": "Energie",
+          "boiler": "Sursa de căldură și cererea de căldură",
+          "behavior": "Modificări manuale, vacanță și limite",
+          "alerts": "Alerte",
+          "display": "Afișare în panou și în card"
+        }
+      },
+      "presence": {
+        "title": "Prezență",
+        "data": {
+          "persons": "Persoane",
+          "home_rule": "Starea casei e „acasă” când",
+          "nearby_zones": "Zone apropiate",
+          "nearby_geometric": "Folosește coordonatele pentru zonele apropiate",
+          "departure_delay": "Întârziere la plecare",
+          "arrival_delay": "Întârziere la sosire",
+          "presence_sensors": "Senzori de prezență",
+          "guest_expire_hours": "Modul oaspeți se oprește după",
+          "proximity_distance": "Senzor de distanță (Proximity)",
+          "proximity_direction": "Senzor de direcție (Proximity)",
+          "travel_time": "Senzori de timp de deplasare"
+        },
+        "data_description": {
+          "persons": "Persoanele a căror locație decide acasă / aproape / departe. Lasă gol doar dacă prezența nu contează: starea casei e atunci mereu „acasă” și decide doar programul.",
+          "home_rule": "„Cel puțin o persoană” se potrivește majorității. „Toți” coboară încălzirea imediat ce pleacă cineva.",
+          "nearby_zones": "Zonele în care starea casei e „aproape” (eco), de ex. orașul. În afara casei și a zonelor = „departe” (away). Lasă gol dacă vrei doar acasă / departe.",
+          "nearby_geometric": "Folosește coordonatele GPS: cine e într-o zonă aflată în interiorul zonei apropiate (de ex. Birou în oraș) e „aproape”. Dezactivează dacă persoanele nu au locație GPS.",
+          "departure_delay": "Cât timp trebuie să fie toți plecați până scade încălzirea. Evită reacția la drumuri scurte (magazin, plimbat câinele).",
+          "arrival_delay": "De obicei 0: încălzirea revine imediat ce cineva e acasă. Mărește doar dacă GPS-ul raportează uneori greșit „acasă”.",
+          "presence_sensors": "Țin starea casei „acasă” cât sunt pornite (mmWave, mișcare, un comutator pentru cine nu are telefon). Lasă gol dacă toți au aplicația pe telefon.",
+          "guest_expire_hours": "Modul oaspeți ține starea casei „acasă”; se oprește singur după atâtea ore. 0 = doar manual.",
+          "proximity_distance": "Senzorul de distanță al integrării Proximity, pentru preîncălzire pe drumul spre casă (recomandat, cu senzorul de direcție). Cu mai multe persoane, senzorul lui nearest distance. Lasă gol fără Proximity.",
+          "proximity_direction": "Senzorul de direcție Proximity (cu mai multe persoane, nearest direction of travel). Doar direcția arată că cineva vine acasă: se aplică și la timpul de deplasare.",
+          "travel_time": "Timpul până acasă (Waze, Google Travel Time), câte un senzor pentru fiecare persoană: contează drumul cel mai scurt (nu al unei persoane care e acasă, de aproximativ 0 minute). Arată doar cât de aproape e cineva, nu dacă vine acasă: cine stă în apropiere ține casa caldă. E recomandat Proximity în loc, pentru că poate afla direcția."
+        }
+      },
+      "calendar": {
+        "title": "Zile lucrătoare și calendar",
+        "data": {
+          "workday_sensor": "Senzor Workday",
+          "calendar": "Calendar",
+          "day_boundary": "Ziua programului începe la"
+        },
+        "data_description": {
+          "workday_sensor": "Senzorul integrării Workday, ca sărbătorile să folosească profilul zilelor de weekend. Fără el, luni–vineri sunt zile lucrătoare.",
+          "calendar": "Opțional. Un eveniment cu numele unui profil (de ex. home_office) sau al unui nivel (de ex. away) îl aplică cât durează evenimentul. Lasă gol dacă nu planifici zilele în calendar.",
+          "day_boundary": "Lasă 00:00. Schimbă doar pentru ture de noapte, ca noaptea să aparțină zilei de dinainte."
+        }
+      },
+      "weather": {
+        "title": "Vreme și sezon",
+        "data": {
+          "outdoor_sensor": "Senzor de temperatură exterioară",
+          "weather": "Entitate meteo",
+          "cutoff_enabled": "Oprește încălzirea când e cald afară",
+          "forecast_enabled": "Folosește prognoza",
+          "season_mode": "Sezon de încălzire",
+          "compensation_enabled": "Compensare exterioară",
+          "window_ignore_above": "Ignoră ferestrele peste"
+        },
+        "data_description": {
+          "outdoor_sensor": "Temperatura exterioară pentru prag, sezon și compensare. Dacă e gol, se folosește temperatura din entitatea meteo.",
+          "weather": "Folosită pentru prognoză, câștigul solar și ca temperatură exterioară când nu ai senzor.",
+          "cutoff_enabled": "Oprește încălzirea când media exterioară atinge pragul. Are nevoie de senzor exterior sau entitate meteo.",
+          "forecast_enabled": "Folosește media prognozei pe următoarele Ore de prognoză, niciodată o singură oră. Încălzire oprită de media de afară: poate porni din nou când acea medie e la prag minus histerezis sau sub. Încălzire pornită: se oprește mai devreme când acea medie atinge pragul și rămâne oprită până când media scade la prag minus histerezis. Are nevoie de o entitate meteo cu prognoză orară și de oprirea când e cald pornită.",
+          "season_mode": "„Mereu” dacă schimbi sezonul cu modul Vară. „Între date” sau „Automat” ca încălzirea să se oprească singură în afara sezonului. „Automat” are nevoie de senzor exterior sau entitate meteo.",
+          "compensation_enabled": "Crește puțin ținta când e foarte frig afară (pereții sunt mai reci). Are nevoie de senzor exterior sau entitate meteo. Lasă oprit dacă încăperile țin bine temperatura.",
+          "window_ignore_above": "Ferestrele deschise nu mai coboară încălzirea când afară e atât de cald. Are nevoie de senzor exterior sau entitate meteo. Gol = reacționează mereu."
+        }
+      },
+      "energy": {
+        "title": "Energie",
+        "data": {
+          "price_sensor": "Senzor preț energie",
+          "pv_sensor": "Senzor surplus fotovoltaic"
+        },
+        "data_description": {
+          "price_sensor": "Senzor de preț al energiei (tarif dinamic). Lasă gol la preț fix.",
+          "pv_sensor": "Puterea injectată în rețea (W). Util doar cu încălzire electrică sau pompă de căldură."
+        }
+      },
+      "boiler": {
+        "title": "Sursa de căldură și cererea de căldură",
+        "data": {
+          "boiler_entity": "Sursa de căldură",
+          "secondary_source": "Sursă secundară"
+        },
+        "data_description": {
+          "boiler_entity": "Centrala (sau releul care pornește sursa de căldură) când camerele nu o pot porni singure (TRV-uri, robinete de zonă). Integrarea o pornește când camerele cer căldură, iar învățarea și timpul de încălzire se numără doar cât merge. Niciodată releul folosit deja de un Generic Thermostat. Cu TRV-uri și o centrală pornită de un termostat care nu e în Home Assistant, învățarea nu e sigură: pornirea și oprirea anticipată nu sunt recomandate. Gol: fără sursă de căldură; la pasul următor poți alege totuși releele circuitelor (ventile de zonă legate prin fir la centrală).",
+          "secondary_source": "Opțional, doar cu o sursă de căldură aleasă mai sus: a doua sursă (de exemplu o pompă de căldură lângă centrală), care încălzește aceleași camere și circuite. Merge doar una: cât e folosită cea secundară, prima stă oprită. Alegi care din card sau din selectul Sursa de căldură al casei (de mână, dintr-o automatizare sau Automat, după un criteriu ales la pasul următor). Dacă cea aleasă e indisponibilă, încălzește cealaltă. Gol (implicit): o singură sursă."
+        },
+        "description": "Doar pentru casele în care camerele nu pot porni singure sursa de căldură (TRV-uri sau robinete de zonă): integrarea o pornește atunci când camerele cer căldură, iar o cameră încălzește (pentru învățare și timpul de încălzire) doar cât merge sursa.\n\n⚠️ Cu TRV-uri pe toate caloriferele, instalația trebuie să lase apa să circule (bypass automat, centrală cu bypass intern sau un calorifer fără TRV): TRV-urile se închid la țintă, iar sursa poate merge până la capătul timpului minim pornită."
+      },
+      "behavior": {
+        "title": "Modificări manuale, vacanță și limite",
+        "data": {
+          "override_mode": "Modificările manuale se păstrează",
+          "override_scope": "Modificarea manuală se aplică",
+          "vacation_preheat_hours": "Preîncălzire înainte de sfârșitul vacanței",
+          "auto_vacation_hours": "Vacanță automată după departe timp de",
+          "frost_temp": "Antiîngheț",
+          "max_temp": "Temperatură maximă",
+          "reevaluation_minutes": "Verificare periodică la"
+        },
+        "data_description": {
+          "override_mode": "O singură regulă pentru toate modificările manuale. „Durată fixă” o păstrează orele de mai jos. „Până la următoarea reevaluare” se termină când se schimbă programul, prezența, o fereastră sau modul; verificarea periodică nu o anulează.",
+          "override_scope": "„Doar acea cameră” se potrivește majorității. „Toată casa” copiază modificarea în toate camerele; folosește doar dacă fiecare cameră are robinete proprii.",
+          "vacation_preheat_hours": "Programul revine cu atâtea ore înainte de sfârșitul vacanței, ca să fie cald când ajungi.",
+          "auto_vacation_hours": "Pornește singur vacanța după ce toți au fost departe atât timp. 0 = doar manual.",
+          "frost_temp": "Folosită cu fereastra deschisă sau modul Oprit. Camerele cu Generic Thermostat folosesc temperatura lui minimă.",
+          "max_temp": "Niciun nivel, nicio ajustare sau modificare din integrare nu trece peste această valoare.",
+          "reevaluation_minutes": "Verificare de siguranță care retrimite decizia dacă un dispozitiv a pierdut-o. Schimbările se aplică oricum imediat; 5–15 minute e bine."
+        }
+      },
+      "alerts": {
+        "title": "Alerte",
+        "data": {
+          "notify_critical": "Alerte importante către",
+          "notify_warning": "Avertizări către",
+          "notify_info": "Informații către",
+          "notify_resolved": "Anunță când o alertă se încheie",
+          "quiet_start": "Ore de liniște de la",
+          "quiet_end": "Ore de liniște până la",
+          "pause_remind_hours": "Amintește când pauza durează mai mult de",
+          "alert_window_minutes": "Alertă când o fereastră e deschisă mai mult de",
+          "alert_unavailable_minutes": "Alertă când un dispozitiv e indisponibil mai mult de",
+          "alert_silent_hours": "Alertă când un senzor de temperatură nu trimite nimic",
+          "alert_no_effect_hours": "Alertă când încălzirea nu are efect",
+          "battery_threshold": "Baterie descărcată sub",
+          "verify_commands": "Verifică comenzile",
+          "room_diff_alert": "Alertă când o cameră rămâne mai rece cu"
+        },
+        "data_description": {
+          "notify_critical": "Fără încălzire: sursa de căldură sau un termostat indisponibil. Se trimit imediat, și în orele de liniște. Alege telefoane (notify.mobile_app_...) sau alte servicii de notificare. Pentru email scrie adresele după serviciu, de ex. notify.eu_gmail_com: ana@exemplu.ro, ion@exemplu.ro (Google Mail are nevoie de ele). Lasă gol pentru notificări în Home Assistant.",
+          "notify_warning": "Ceva de verificat: o fereastră deschisă, o baterie descărcată, un senzor căzut, antiîngheț într-o cameră, o pauză uitată, o cameră mai rece decât celelalte, o setare care nu funcționează. Email: adresele după serviciu, ca mai sus. Lasă gol pentru notificări în Home Assistant.",
+          "notify_info": "Ce a făcut casa singură: a început sau s-a încheiat sezonul de încălzire, a început o vacanță planificată, casa se încălzește pentru întoarcerea voastră, a pornit sau s-a încheiat vacanța automată, modul oaspeți s-a oprit singur. Lasă gol ca să nu fii anunțat.",
+          "notify_resolved": "Un mesaj când un dispozitiv funcționează din nou, o fereastră s-a închis sau o baterie a fost schimbată (doar pentru alertele trimise destinatarilor de mai sus). Pe telefon înlocuiește alerta.",
+          "quiet_start": "De la această oră se trimit doar alertele importante; celelalte așteaptă sfârșitul orelor de liniște și se trimit doar dacă mai sunt valabile. Lasă ambele goale pentru fără ore de liniște.",
+          "quiet_end": "Sfârșitul orelor de liniște (poate fi a doua zi dimineață).",
+          "pause_remind_hours": "O avertizare când încălzirea rămâne în pauză atât timp, apoi o dată pe zi (o pauză uitată înseamnă o casă rece). 0 = niciodată.",
+          "alert_window_minutes": "Alertă când o fereastră rămâne deschisă atât, cât e nevoie de încălzire.",
+          "alert_unavailable_minutes": "Alertă când un termostat sau senzor e indisponibil atât timp.",
+          "alert_silent_hours": "Alertă când un senzor de temperatură al camerei rămâne disponibil, dar nu a trimis nicio valoare (nici aceeași) atât timp: o baterie descărcată sau semnalul pierdut păstrează des ultima valoare. Un senzor tăcut al camerei e lăsat deoparte până trimite din nou, ca unul indisponibil (se folosesc ceilalți senzori, altfel termostatul, altfel eco). 0 = oprit. Mărește-l pentru senzorii care raportează doar când se schimbă temperatura și pentru un senzor template sau de grup (o medie), care scrie o valoare doar când se schimbă unul dintre senzorii lui.",
+          "alert_no_effect_hours": "Alertă când o cameră încălzește atât timp, clar sub țintă, și temperatura crește mult mai puțin decât așteaptă modelul învățat: un ventil blocat, o sursă de căldură care nu pornește, o fereastră deschisă fără senzor. Doar după ce camera și-a învățat modelul (înainte, o încălzire lentă în pardoseală nu s-ar deosebi de una blocată). 0 = oprit.",
+          "battery_threshold": "Alertă când bateria unui dispozitiv din cameră (TRV, senzor) scade sub această valoare.",
+          "verify_commands": "După 2 minute verifică dacă dispozitivul a preluat comanda, retrimite o dată, apoi alertă. Dezactivează doar dacă un dispozitiv își raportează starea greu.",
+          "room_diff_alert": "Alertă când o cameră rămâne cu atâtea grade sub țintă în timp ce altele sunt calde (robinet blocat, fereastră deschisă). 0 = oprit; util doar cu mai multe camere."
+        }
+      },
+      "heating": {
+        "title": "Încălzirea întregii case",
+        "data": {
+          "source": "Încălzită prin"
+        },
+        "description": "Termostatul (sau releul) care încălzește singur toată locuința. Devine zona {zone} și folosește toate opțiunile casei. Dacă încăperile se încălzesc separat (TRV-uri pe calorifere, radiatoare, aer condiționat), alegeți „Fiecare cameră se încălzește separat” și adăugați fiecare cameră cu „Adaugă cameră”.",
+        "data_description": {
+          "source": "Ce încălzește toată casa: un Generic Thermostat, alt termostat (Nest, Tado, Hive…) sau un releu care pornește centrala. „Fiecare cameră se încălzește separat” când niciun dispozitiv nu încălzește singur toată locuința: TRV-uri sau robinete pe calorifere, radiatoare electrice, aer condiționat, zone de încălzire în pardoseală; fiecare cameră se adaugă apoi cu dispozitivul ei, iar cu TRV-uri releul centralei (sau termostatul care o pornește) se alege ca sursă de căldură."
+        }
+      },
+      "heating_devices": {
+        "title": "Dispozitive",
+        "data": {
+          "climates": "Termostate",
+          "switches": "Comutatoare (relee)",
+          "command_mode": "Comandă",
+          "trv_boost": "Încălzește după senzorii camerelor"
+        },
+        "data_description": {
+          "climates": "Termostatul care comandă centrala, de ex. entitatea Generic Thermostat (climate.climate).",
+          "switches": "Doar când un releu încălzește casa direct, fără termostat.",
+          "command_mode": "Doar pentru alte termostate decât Generic Thermostat. Diferența e explicată la setările camerei.",
+          "trv_boost": "Cât casa cere căldură (după senzorii ei de temperatură, cu histerezisul), termostatul sau TRV-urile primesc Temperatura cât încălzește (implicit temperatura maximă a casei), ca să încălzească până se face cald; în rest primesc ținta. Util când dispozitivul măsoară într-un loc nepotrivit (un termostat pe hol, un TRV lângă calorifer). Are nevoie de un senzor de temperatură. Doar cu comanda Temperatură. Nu e același lucru cu „Pornește și oprește sursa prin temperatura ei”: aceea e pentru un termostat care doar pornește centrala pentru camere cu TRV-urile lor (atunci se alege „Fiecare cameră se încălzește separat” și termostatul ca sursă de căldură)."
+        }
+      },
+      "heating_on_off": {
+        "title": "Comandă pornit / oprit",
+        "data": {
+          "temperature_sensors": "Senzori de temperatură",
+          "hysteresis": "Histerezis",
+          "min_on_minutes": "Timp minim pornit",
+          "min_off_minutes": "Timp minim oprit",
+          "inertia_control": "Folosește inerția învățată"
+        },
+        "description": "Integrarea pornește și oprește încălzirea în jurul țintei.",
+        "data_description": {
+          "temperature_sensors": "Senzori din cameră, folosiți în locul senzorului termostatului (mai exacți când termostatul e lângă o sursă de căldură). Lasă gol ca să folosești senzorul termostatului; la relee sunt necesari, releul nu are senzor.",
+          "hysteresis": "Încălzirea pornește sub țintă minus această valoare și se oprește peste țintă plus această valoare.",
+          "min_on_minutes": "Timp minim pornit. 0 pentru încălzitoare cărora nu le strică pornirile scurte.",
+          "min_off_minutes": "Timp minim oprit între două porniri.",
+          "inertia_control": "După ce camera a învățat cât de încet reacționează încălzirea, încălzirea se oprește puțin mai devreme când căldura deja dată ar duce camera până la limita de sus a histerezisului și pornește puțin mai devreme când camera ar coborî la limita de jos înainte să ajungă căldura. Limitele histerezisului rămân valabile. Cel mai util la încălzirea lentă (calorifere din fontă, încălzire în pardoseală). Oprit: decide doar histerezisul."
+        }
+      },
+      "heating_thermostat": {
+        "title": "Termostat",
+        "data": {
+          "hysteresis": "Histerezis"
+        },
+        "description": "Termostatul ține temperatura; integrarea doar trimite nivelul sau temperatura.",
+        "data_description": {
+          "hysteresis": "Acest termostat nu raportează când încălzește (fără hvac_action): se consideră că încălzește de la atât sub temperatura setată până la atât peste ea, ca un releu. Se folosește pentru cererea de căldură, centrală, timpul de încălzire, învățare și ca toleranță a opririi anticipate."
+        }
+      },
+      "presence_details": {
+        "title": "Preîncălzire pe drum spre casă",
+        "data": {
+          "arrival_distance": "Preîncălzește sub distanța",
+          "arrival_minutes": "Preîncălzește sub timpul"
+        },
+        "data_description": {
+          "arrival_distance": "Preîncălzirea pornește când cineva e mai aproape de atât (cu senzorul de distanță).",
+          "arrival_minutes": "Preîncălzirea pornește când cineva e la mai puțin de atâtea minute (cu senzorul de timp)."
+        }
+      },
+      "weather_details": {
+        "title": "Valori pentru vreme și sezon",
+        "data": {
+          "cutoff_temp": "Prag de oprire (exterior)",
+          "cutoff_hysteresis": "Histerezis prag",
+          "cutoff_avg_hours": "Medie pe",
+          "forecast_hours": "Ore de prognoză",
+          "season_start": "Început sezon (LL-ZZ)",
+          "season_end": "Sfârșit sezon (LL-ZZ)",
+          "season_days": "Sezon automat: zile consecutive",
+          "season_temp": "Prag sezon automat",
+          "compensation_below": "Compensează sub",
+          "compensation_offset": "Compensare"
+        },
+        "data_description": {
+          "cutoff_temp": "La această medie a temperaturii exterioare sau peste, încălzirea se oprește.",
+          "cutoff_hysteresis": "Încălzirea repornește doar la prag minus această valoare sau sub, ca să nu pornească și oprească des în jurul pragului. Media prognozei folosește aceeași limită.",
+          "cutoff_avg_hours": "Pragul folosește media ultimelor ore, ca o după-amiază însorită să nu oprească încălzirea.",
+          "forecast_hours": "Câte ore de prognoză intră în medie (fiecare valoare pentru ora ei, valoarea măsurată până la următoarea oră din prognoză). Mai multe ore opresc încălzirea mai devreme înaintea unei perioade calde.",
+          "season_start": "Prima zi a sezonului: luna și ziua, de ex. 10-15.",
+          "season_end": "Ultima zi a sezonului: luna și ziua, de ex. 04-15.",
+          "season_days": "Zile la rând sub (sau peste) prag până începe (sau se termină) sezonul.",
+          "season_temp": "Media zilnică exterioară care pornește sau oprește sezonul.",
+          "compensation_below": "Temperatura exterioară sub care se adaugă compensarea.",
+          "compensation_offset": "Grade adăugate la țintă (de ex. 0,5)."
+        }
+      },
+      "energy_details": {
+        "title": "Praguri pentru energie",
+        "data": {
+          "price_high": "Preț mare de la",
+          "price_high_entity": "Preț mare de la (entitate)",
+          "price_high_offset": "Ajustare la preț mare",
+          "price_low": "Preț mic până la",
+          "price_low_entity": "Preț mic până la (entitate)",
+          "price_low_offset": "Ajustare la preț mic",
+          "pv_threshold": "Surplus de la",
+          "pv_offset": "Ajustare cu surplus"
+        },
+        "data_description": {
+          "price_high": "De la acest preț în sus se aplică ajustarea la preț mare.",
+          "price_high_entity": "Opțional: o entitate (un senzor template, un input_number) a cărei valoare e prețul mare, folosită în locul celui fix și urmărită când se schimbă. Cât nu are valoare, nu se aplică ajustarea de preț.",
+          "price_high_offset": "De obicei negativă, de ex. -1° cât energia e scumpă.",
+          "price_low": "Până la acest preț se aplică ajustarea la preț mic.",
+          "price_low_entity": "Opțional: o entitate (un senzor template, un input_number) a cărei valoare e prețul mic, folosită în locul celui fix și urmărită când se schimbă. Cât nu are valoare, nu se aplică ajustarea de preț.",
+          "price_low_offset": "De obicei pozitivă, de ex. +1° cât energia e ieftină (încălzire electrică, pompă de căldură).",
+          "pv_threshold": "Surplusul de la care se aplică ajustarea.",
+          "pv_offset": "Grade adăugate cât există surplus (de ex. +1)."
+        }
+      },
+      "boiler_details": {
+        "title": "Sursa de căldură",
+        "data": {
+          "boiler_min_rooms": "Camere necesare pentru pornirea sursei",
+          "boiler_min_on": "Timp minim pornită",
+          "boiler_min_off": "Timp minim oprită",
+          "keep_last_open": "Ține deschis ultimul TRV",
+          "circuits": "Releele circuitelor",
+          "boiler_boost": "Pornește și oprește sursa prin temperatura ei",
+          "boiler_idle_temp": "Temperatura sursei în repaus",
+          "source_criterion": "Alegerea automată a sursei"
+        },
+        "data_description": {
+          "boiler_min_rooms": "Câte camere trebuie să ceară căldură ca să pornească. 1 = oricare cameră. Camerele secundare (Poate porni sursa de căldură a casei oprit) nu se numără.",
+          "boiler_min_on": "Timpul minim de funcționare, contra pornirilor scurte. 0 (implicit) = sursa se oprește imediat ce nu mai cere nicio cameră. Un timp mai mare cere bypass sau un calorifer fără TRV.",
+          "boiler_min_off": "Pauza minimă între porniri.",
+          "keep_last_open": "Când nu mai cere căldură nicio cameră, TRV-urile ultimei camere care a cerut rămân deschise (primesc temperatura maximă a camerei sau rămân pornite), ca restul de căldură din sursă și din țevi să aibă pe unde trece, ca printr-un bypass, iar robinetul să nu se mai miște noaptea. Până cere căldură altă cameră, camera e preluată de o regulă mai puternică (fereastră, modificare manuală, pauză, mod, cald afară) sau camera însăși are nevoie de căldură. Între timp camera nu cere căldură, dar se poate încălzi peste țintă, iar învățarea ei sare peste acel timp. Oprit implicit.",
+          "circuits": "Doar cu mai multe circuite de încălzire pe centrală (de exemplu pardoseală și calorifere), fiecare cu releul pompei sau al ventilului de zonă. O cameră de pe sursa de căldură își alege apoi circuitul (în setările ei): când cere căldură, întâi se pornește releul circuitului, apoi centrala; când nicio cameră nu mai are nevoie, întâi se oprește centrala, apoi releul circuitului. Centrala nu pornește pentru o cameră al cărei circuit e oprit. Gol (implicit): fără circuite, nu se schimbă nimic.",
+          "boiler_boost": "Un termostat folosit ca sursă de căldură (de exemplu Hive, Nest, Tado, un Generic Thermostat) pornește centrala doar după ținta și senzorul lui. Pornit (implicit): rămâne pe încălzire; ca să pornească primește temperatura maximă a casei, ca să se oprească temperatura de repaus (implicit antiînghețul casei) (așa protejează în continuare la îngheț dacă Home Assistant se oprește). Ținta schimbată manual pe el este readusă. Oprit: i se schimbă doar modul (încălzire / oprit). Un termostat fără temperatură țintă este comandat întotdeauna prin mod. Nu e același lucru cu „Încălzește după senzorii camerelor” de la zona casei: aceea e pentru un termostat care încălzește singur toată casa.",
+          "boiler_idle_temp": "Doar cu „Pornește și oprește sursa prin temperatura ei”: ce primește termostatul cât nicio cameră nu cere căldură. Gol (implicit): temperatura de antiîngheț a casei, deci centrala rămâne oprită. O valoare mai mare (de exemplu 17,5 °C) îl lasă să țină zona lui, după senzorul lui, la acea temperatură: util când încălzește și calorifere fără TRV. Trebuie să fie sub temperatura maximă a casei.",
+          "source_criterion": "Ce alege sursa secundară pe Automat: Surplus PV (senzorul PV e peste prag, din Energie), Frig afară (sub o temperatură, la pasul următor), Curent ieftin (prețul e cel mult limita de jos, din Energie), Entitate proprie (o entitate on / off aleasă de tine: on = sursa secundară). Apar doar cele pe care casa le are setate. Niciunul (implicit): fără Automat, sursa se alege de mână sau dintr-o automatizare. La Surplus PV folosește producția panourilor sau un surplus care include pompa de căldură: un senzor de export scade imediat ce pornește pompa, iar sursele s-ar schimba de colo-colo."
+        }
+      },
+      "boiler_circuits": {
+        "title": "Circuite de încălzire",
+        "data": {
+          "circuits": "Releele circuitelor"
+        },
+        "data_description": {
+          "circuits": "Releele ventilelor de zonă (sau ale pompelor) circuitelor de încălzire, de exemplu unul pe etaj. Fiecare cameră își alege apoi circuitul (în setările ei): releul pornește cât o cameră a lui cere căldură și se oprește imediat ce nu mai cere niciuna. Gol (implicit): fără circuite."
+        },
+        "description": "Fără sursă de căldură: pentru ventile de zonă legate prin fir la centrală, care o pornesc singure când se deschid (de exemplu un ventil pe etaj). Integrarea deschide ventilul unui circuit cât una dintre camerele lui cere căldură și îl închide când nu mai cere niciuna; centrala urmează ventilele."
+      },
+      "behavior_details": {
+        "title": "Modificări manuale",
+        "data": {
+          "override_hours": "Durată fixă"
+        },
+        "data_description": {
+          "override_hours": "Cât timp se păstrează o modificare manuală."
+        }
+      },
+      "heating_boost": {
+        "title": "Încălzire după senzorii camerelor",
+        "description": "Cât casa cere căldură, termostatul (sau TRV-urile) primesc temperatura de mai jos, în rest ținta. Casa cere căldură de la ținta minus histerezisul până la ținta plus histerezisul, măsurat de senzorii ei.",
+        "data": {
+          "temperature_sensors": "Senzori de temperatură",
+          "trv_boost_temperature": "Temperatura cât încălzește",
+          "hysteresis": "Histerezis",
+          "inertia_control": "Folosește inerția învățată"
+        },
+        "data_description": {
+          "temperature_sensors": "Senzorii din camerele casei: cererea de căldură se decide după ei, nu după senzorul termostatului sau al TRV-urilor.",
+          "trv_boost_temperature": "Trimisă termostatului (sau TRV-urilor) cât casa cere căldură, niciodată sub țintă și niciodată peste temperatura maximă a casei sau a dispozitivului. Gol = temperatura maximă a casei.",
+          "hysteresis": "Casa cere căldură sub ținta minus această valoare și se oprește peste ținta plus această valoare, măsurat de senzorii ei.",
+          "inertia_control": "După ce casa a învățat cât de încet reacționează încălzirea, temperatura mai mare se termină puțin mai devreme când căldura deja dată ar duce singură casa până la limita de sus a histerezisului și începe puțin mai devreme când casa ar coborî la limita de jos înainte să ajungă căldura. Banda rămâne limita. Oprit: decide doar histerezisul."
+        }
+      },
+      "boiler_source": {
+        "title": "Alegerea automată a sursei",
+        "description": "Sursa se schimbă doar după ce criteriul a rămas schimbat cât timpul de comutare.",
+        "data": {
+          "source_criterion_entity": "Entitatea criteriului",
+          "source_cold_below": "Sursa secundară sub",
+          "source_switch_minutes": "Timp de comutare"
+        },
+        "data_description": {
+          "source_criterion_entity": "On: încălzește sursa secundară; off: cea principală. De exemplu un binary sensor template sau un input boolean.",
+          "source_cold_below": "Temperatura de afară sub care încălzește sursa secundară (de exemplu centrala, când pompa de căldură e sursa principală și nu mai face față).",
+          "source_switch_minutes": "Cât trebuie să rămână schimbat criteriul până se schimbă sursa (implicit 15 min), ca un nor sau o variație scurtă de preț să nu comute sursele de colo-colo. 0 = imediat. O sursă aleasă de mână se schimbă imediat."
+        }
+      },
+      "display": {
+        "title": "Afișare în panou și în card",
+        "data": {
+          "shown_modes": "Butoanele de mod afișate",
+          "show_people": "Persoanele",
+          "show_house_values": "Valorile casei",
+          "shown_buttons": "Butoanele afișate"
+        },
+        "data_description": {
+          "shown_modes": "Auto se afișează mereu, la fel și modul activ, chiar dacă e debifat. Entitatea modului păstrează toate modurile, pentru automatizări.",
+          "show_people": "Pozele persoanelor de lângă prezență.",
+          "show_house_values": "Afară, sezon, cerere de căldură și timp de încălzire.",
+          "shown_buttons": "Un buton pornit (pauză, oaspeți, o vacanță setată) se afișează chiar dacă e debifat, ca să se vadă și să poată fi oprit."
+        }
+      }
+    },
+    "error": {
+      "invalid_month_day": "Folosește formatul LL-ZZ, de ex. 10-15.",
+      "no_devices": "Alege cel puțin un dispozitiv.",
+      "sensor_required": "Releele au nevoie de un senzor de temperatură al camerei.",
+      "outdoor_required": "Are nevoie de un senzor de temperatură exterioară sau de o entitate meteo (mai sus).",
+      "weather_required": "Prognoza are nevoie de o entitate meteo (mai sus).",
+      "cutoff_required": "Prognoza lucrează cu oprirea: pornește Oprește încălzirea când e cald afară.",
+      "entity_in_room": "{entity} e deja comandat de {owner}. Un dispozitiv poate fi comandat de o singură cameră.",
+      "entity_is_source": "{entity} e sursa de căldură a casei {owner}. Nu poate fi și dispozitivul unei camere.",
+      "entity_is_gt_heater": "{entity} e releul unui Generic Thermostat folosit de {owner}. Nu poate fi comandat și aici.",
+      "outdoor_is_room_sensor": "{entity} e senzor de temperatură al {owner}. Senzorul exterior trebuie să fie alt senzor.",
+      "room_sensor_is_outdoor": "{entity} e senzorul exterior al casei {owner}. Alege un senzor din cameră.",
+      "boost_sensor_required": "Încălzirea după senzorii camerelor are nevoie de un senzor de temperatură.",
+      "boost_temperature_only": "Încălzirea după senzorii camerelor merge doar cu comanda Temperatură.",
+      "invalid_recipient": "„{recipient}” nu poate fi folosit: scrie un serviciu de notificare (notify.nume), urmat opțional de adrese de email, de ex. notify.eu_gmail_com: ana@exemplu.ro, ion@exemplu.ro.",
+      "idle_not_below_max": "Temperatura de repaus trebuie să fie sub temperatura maximă a casei.",
+      "entity_is_circuit": "{entity} e releul unui circuit al casei {owner}. Nu poate fi și dispozitivul unei camere sau alt circuit.",
+      "circuit_is_source": "Sursa de căldură nu poate fi și releul unui circuit.",
+      "secondary_without_primary": "Sursa secundară are nevoie de o sursă de căldură.",
+      "secondary_is_primary": "Sursa secundară trebuie să fie alt aparat decât sursa de căldură.",
+      "criterion_is_source": "Criteriul nu poate fi una dintre sursele de căldură."
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "entry_type": "Cameră",
+      "initiate_flow": {
+        "user": "Adaugă cameră",
+        "reconfigure": "Reconfigurează camera"
+      },
+      "step": {
+        "basics": {
+          "title": "Cameră",
+          "data": {
+            "name": "Nume",
+            "area": "Zonă",
+            "source": "Încălzită prin"
+          },
+          "data_description": {
+            "name": "Apare pe dispozitive și în card.",
+            "area": "Opțional; leagă camera de o zonă din Home Assistant.",
+            "source": "Generic Thermostat: își păstrează preseturile și temperaturile, integrarea doar le alege. Alte termostate / TRV-uri: comanda se alege la pasul următor. Releu: integrarea îl pornește și oprește singură."
+          }
+        },
+        "devices": {
+          "title": "Dispozitive",
+          "data": {
+            "climates": "Termostate",
+            "switches": "Comutatoare (relee)",
+            "command_mode": "Comandă",
+            "trv_boost": "Încălzește după senzorul camerei",
+            "use_house_source": "Se încălzește de la sursa de căldură a casei"
+          },
+          "data_description": {
+            "climates": "Termostatele camerei. Dacă sunt mai multe în aceeași cameră, primesc toate aceeași comandă.",
+            "switches": "Releele care încălzesc camera. Gol, cu Se încălzește de la sursa de căldură a casei pornit: calorifere simple, fără robinete, care încălzesc ori de câte ori merge cazanul; camera pornește cazanul după senzorul ei de temperatură.",
+            "command_mode": "Temperatură: integrarea trimite temperatura fiecărui nivel (majoritatea TRV-urilor); un TRV pe auto (programul lui) e trecut pe heat. Preset: fiecare nivel folosește un preset al termostatului, cu temperatura din termostat. Pornit / oprit: termostatul doar e pornit și oprit, integrarea ține temperatura.",
+            "trv_boost": "Cât camera cere căldură, TRV-urile primesc Temperatura cât încălzește (implicit temperatura maximă a casei), ca să rămână deschise până se încălzește camera; în rest primesc ținta. Cererea de căldură vine atunci de la senzorul camerei, cu histerezisul. Are nevoie de un senzor de temperatură în cameră. Doar cu comanda Temperatură.",
+            "use_house_source": "Pornit: căldura camerei vine de la sursa de căldură a casei (calorifere pe centrală): pornește centrala când cere căldură (doar dacă nu e făcută cameră secundară la pasul următor) și încălzește doar cât merge centrala. Oprit: camera are încălzirea ei (radiator electric, pompă de căldură, aer condiționat): nu pornește centrala și încălzește cât merge propriul dispozitiv."
+          }
+        },
+        "house_source": {
+          "title": "Sursa de căldură a casei",
+          "data": {
+            "starts_house_source": "Poate porni sursa de căldură a casei",
+            "circuit": "Circuit",
+            "top_up": "Se încălzește la ocazie"
+          },
+          "data_description": {
+            "starts_house_source": "Pornit (implicit): când camera cere căldură, pornește sursa de căldură a casei (centrala), ca orice cameră. Oprit: o cameră secundară. Nu pornește niciodată centrala pentru ea; TRV-urile, vanele sau releele ei se deschid totuși cât e sub țintă, deci primește căldură doar cât centrala merge pentru altă cameră. Potrivit pentru camere care nu trebuie să fie reci, dar nici calde la o oră anume: balcoane închise, camera de oaspeți, hol, debara. Într-o zi blândă centrala poate merge puțin, așa că acea cameră poate rămâne ore întregi sub țintă. Antiînghețul pornește totuși centrala pentru ea, din motive de siguranță. Nu se numără la Camere necesare pentru pornirea sursei.",
+            "circuit": "Circuitul de încălzire al acestei camere (releul pompei sau al ventilului de zonă), dintre cele ale casei. Releul lui pornește înaintea centralei când camera cere căldură și se oprește după ce centrala se oprește, când nicio cameră a lui nu mai are nevoie. Gol: camera nu are circuit.",
+            "top_up": "Oprit (implicit). Pornit: cât centrala merge pentru alte camere și camera e puțin sub țintă (în histerezisul ei, implicit 0,3 °C, deci încă nu cere căldură), TRV-urile sau releul ei se deschid și se încălzește până la țintă. Ar cere curând și ar porni din nou centrala: așa centrala pornește mai rar. Nu pornește niciodată centrala și nici nu o ține pornită, nu se numără la Camere necesare și, cu un circuit, se încălzește doar cât acel circuit e deja deschis. Nu în timpul unei modificări manuale, cu fereastra deschisă, în pauză sau la oprirea optimă. La o cameră secundară, care nu pornește centrala, prinde căldura cât centrala merge pentru alte camere, ca să nu rămână sub țintă până la următoarea pornire."
+          }
+        },
+        "room_circuit": {
+          "title": "Circuit de încălzire",
+          "data": {
+            "circuit": "Circuit"
+          },
+          "data_description": {
+            "circuit": "Circuitul de încălzire al acestei camere (releul ventilului de zonă sau al pompei), dintre cele ale casei. Releul lui pornește cât camera cere căldură și se oprește când nicio cameră a lui nu mai cere. Gol: camera nu are circuit."
+          }
+        },
+        "control_on_off": {
+          "title": "Comandă pornit / oprit",
+          "description": "Integrarea pornește și oprește încălzirea în jurul țintei.",
+          "data": {
+            "hysteresis": "Histerezis",
+            "min_on_minutes": "Timp minim pornit",
+            "min_off_minutes": "Timp minim oprit",
+            "inertia_control": "Folosește inerția învățată"
+          },
+          "data_description": {
+            "hysteresis": "Încălzirea pornește sub țintă minus această valoare și se oprește peste țintă plus această valoare.",
+            "min_on_minutes": "Timp minim pornit. 0 pentru încălzitoare cărora nu le strică pornirile scurte.",
+            "min_off_minutes": "Timp minim oprit între două porniri.",
+            "inertia_control": "După ce camera a învățat cât de încet reacționează încălzirea, încălzirea se oprește puțin mai devreme când căldura deja dată ar duce camera până la limita de sus a histerezisului și pornește puțin mai devreme când camera ar coborî la limita de jos înainte să ajungă căldura. Limitele histerezisului rămân valabile. Cel mai util la încălzirea lentă (calorifere din fontă, încălzire în pardoseală). Oprit: decide doar histerezisul."
+          }
+        },
+        "control_thermostat": {
+          "title": "Termostat",
+          "description": "Termostatul ține temperatura; integrarea doar trimite nivelul sau temperatura.",
+          "data": {
+            "hysteresis": "Histerezis"
+          },
+          "data_description": {
+            "hysteresis": "Acest termostat nu raportează când încălzește (fără hvac_action): se consideră că încălzește de la atât sub temperatura setată până la atât peste ea, ca un releu. Se folosește pentru cererea de căldură, centrală, timpul de încălzire, învățare și ca toleranță a opririi anticipate."
+          }
+        },
+        "levels": {
+          "title": "Niveluri",
+          "data": {
+            "nearby_mode": "Când nimeni nu e acasă, dar cineva e aproape",
+            "nearby_not_above_schedule": "Nu peste program",
+            "name_home": "Numele nivelului „home”",
+            "name_sleep": "Numele nivelului „sleep”",
+            "name_eco": "Numele nivelului „eco”",
+            "name_away": "Numele nivelului „away”",
+            "name_comfort": "Numele nivelului „comfort”",
+            "name_activity": "Numele nivelului „activity”",
+            "device_home": "Presetul termostatului pentru „home”",
+            "device_sleep": "Presetul termostatului pentru „sleep”",
+            "device_eco": "Presetul termostatului pentru „eco”",
+            "device_away": "Presetul termostatului pentru „away”",
+            "device_comfort": "Presetul termostatului pentru „comfort”",
+            "device_activity": "Presetul termostatului pentru „activity”",
+            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
+            "cool_home": "Cooling temperature of 'home'",
+            "cool_sleep": "Cooling temperature of 'sleep'",
+            "cool_eco": "Cooling temperature of 'eco'",
+            "cool_away": "Cooling temperature of 'away'",
+            "cool_comfort": "Cooling temperature of 'comfort'",
+            "cool_activity": "Cooling temperature of 'activity'",
+            "temp_home": "Temperatura pentru „home”",
+            "temp_sleep": "Temperatura pentru „sleep”",
+            "temp_eco": "Temperatura pentru „eco”",
+            "temp_away": "Temperatura pentru „away”",
+            "temp_comfort": "Temperatura pentru „comfort”",
+            "temp_activity": "Temperatura pentru „activity”"
+          },
+          "description": "Nivelurile au roluri fixe: home, sleep, eco (aproape), away (departe / vacanță), comfort și activity.",
+          "data_description": {
+            "native_cooling_enabled": "Opt in only for a single independent thermostat controlled by temperature. Select Heat or Cool on the thermostat. In Cool, Hush uses these separate cooling targets. Off, pause and open-window rules suspend Hush cooling commands; the thermostat keeps its existing setpoint.",
+            "nearby_mode": "Preset eco: folosește nivelul eco. Temperatură fixă: temperatura se alege pe pagina următoare (cu Generic Thermostat, presetul devine none).",
+            "nearby_not_above_schedule": "Bifat: când programul e mai jos decât nivelul sau temperatura pentru nearby, se aplică cea mai mică (în oraș noaptea nu se încălzește mai mult decât acasă). Nebifat: se aplică nivelul sau temperatura pentru nearby.",
+            "name_home": "Cum se numește nivelul în program și în card. Lasă numele implicit dacă nu ai nevoie de altul.",
+            "name_sleep": "Cum se numește nivelul în program și în card. Lasă numele implicit dacă nu ai nevoie de altul.",
+            "name_eco": "Cum se numește nivelul în program și în card. Lasă numele implicit dacă nu ai nevoie de altul.",
+            "name_away": "Cum se numește nivelul în program și în card. Lasă numele implicit dacă nu ai nevoie de altul.",
+            "name_comfort": "Cum se numește nivelul în program și în card. Lasă numele implicit dacă nu ai nevoie de altul.",
+            "name_activity": "Cum se numește nivelul în program și în card. Lasă numele implicit dacă nu ai nevoie de altul.",
+            "device_home": "Presetul termostatului folosit pentru acest nivel (preseturi găsite: {presets}); temperatura rămâne cea din termostat. Lasă gol dacă termostatul nu are un astfel de preset: se trimite temperatura nivelului de mai jos (ea apare și când termostatul nu raportează temperatura presetului).",
+            "device_sleep": "Presetul termostatului folosit pentru acest nivel (preseturi găsite: {presets}); temperatura rămâne cea din termostat. Lasă gol dacă termostatul nu are un astfel de preset: se trimite temperatura nivelului de mai jos (ea apare și când termostatul nu raportează temperatura presetului).",
+            "device_eco": "Presetul termostatului folosit pentru acest nivel (preseturi găsite: {presets}); temperatura rămâne cea din termostat. Lasă gol dacă termostatul nu are un astfel de preset: se trimite temperatura nivelului de mai jos (ea apare și când termostatul nu raportează temperatura presetului).",
+            "device_away": "Presetul termostatului folosit pentru acest nivel (preseturi găsite: {presets}); temperatura rămâne cea din termostat. Lasă gol dacă termostatul nu are un astfel de preset: se trimite temperatura nivelului de mai jos (ea apare și când termostatul nu raportează temperatura presetului).",
+            "device_comfort": "Presetul termostatului folosit pentru acest nivel (preseturi găsite: {presets}); temperatura rămâne cea din termostat. Lasă gol dacă termostatul nu are un astfel de preset: se trimite temperatura nivelului de mai jos (ea apare și când termostatul nu raportează temperatura presetului).",
+            "device_activity": "Presetul termostatului folosit pentru acest nivel (preseturi găsite: {presets}); temperatura rămâne cea din termostat. Lasă gol dacă termostatul nu are un astfel de preset: se trimite temperatura nivelului de mai jos (ea apare și când termostatul nu raportează temperatura presetului).",
+            "temp_home": "Temperatura nivelului. Se poate schimba și din card.",
+            "temp_sleep": "Temperatura nivelului. Se poate schimba și din card.",
+            "temp_eco": "Temperatura nivelului. Se poate schimba și din card.",
+            "temp_away": "Temperatura nivelului. Se poate schimba și din card.",
+            "temp_comfort": "Temperatura nivelului. Se poate schimba și din card.",
+            "temp_activity": "Temperatura nivelului. Se poate schimba și din card."
+          }
+        },
+        "sensors": {
+          "title": "Senzori",
+          "data": {
+            "temperature_sensors": "Senzori de temperatură",
+            "calibration_mode": "Calibrare TRV",
+            "occupancy_sensors": "Senzori de ocupare",
+            "humidity_sensor": "Senzor de umiditate",
+            "room_users": "Folosită de"
+          },
+          "data_description": {
+            "temperature_sensors": "Senzori din cameră, folosiți în locul senzorului termostatului (mai exacți când termostatul e lângă o sursă de căldură). Lasă gol ca să folosești senzorul termostatului; la relee sunt necesari, releul nu are senzor.",
+            "calibration_mode": "Are nevoie de un senzor de temperatură al camerei, setat mai sus. Offset: corectează senzorul TRV-ului. Temperatură externă: scrie temperatura camerei în TRV (dacă știe). Altfel oprit.",
+            "occupancy_sensors": "Senzori de mișcare / prezență din cameră: când camera e goală o vreme trece pe eco chiar dacă e cineva acasă. Rămâne gol pentru camerele care urmează doar programul.",
+            "humidity_sensor": "Doar pentru alerta de risc de mucegai: umiditatea camerei, cu temperatura de afară a casei, dă umiditatea la peretele cel mai rece. Fără el (sau fără o temperatură de afară) nu se trimite nicio alertă de mucegai.",
+            "room_users": "Persoanele (sau comutatoarele și helperele pornite cât camera e folosită) pentru care se încălzește camera. Cât alții sunt acasă, dar niciunul dintre acestea, camera trece pe away (eco când unul e aproape), cu întârzierile de sosire și plecare ale casei. Gol = se încălzește pentru toți, ca restul casei."
+          }
+        },
+        "sensors_gt": {
+          "title": "Senzori",
+          "description": "Un Generic Thermostat ține temperatura după senzorul din propria configurare, așa că integrarea îl folosește tot pe acela. Pentru alt senzor, acesta se schimbă în setările Generic Thermostat-ului.",
+          "data": {
+            "occupancy_sensors": "Senzori de ocupare",
+            "humidity_sensor": "Senzor de umiditate",
+            "room_users": "Folosită de"
+          },
+          "data_description": {
+            "occupancy_sensors": "Senzori de mișcare / prezență din cameră: când camera e goală o vreme trece pe eco chiar dacă e cineva acasă. Rămâne gol pentru camerele care urmează doar programul.",
+            "humidity_sensor": "Doar pentru alerta de risc de mucegai: umiditatea camerei, cu temperatura de afară a casei, dă umiditatea la peretele cel mai rece. Fără el (sau fără o temperatură de afară) nu se trimite nicio alertă de mucegai.",
+            "room_users": "Persoanele (sau comutatoarele și helperele pornite cât camera e folosită) pentru care se încălzește camera. Cât alții sunt acasă, dar niciunul dintre acestea, camera trece pe away (eco când unul e aproape), cu întârzierile de sosire și plecare ale casei. Gol = se încălzește pentru toți, ca restul casei."
+          }
+        },
+        "windows": {
+          "title": "Ferestre și uși",
+          "data": {
+            "window_sensors": "Senzori de fereastră",
+            "linked_window_sensors": "Ferestre din alte camere",
+            "window_drop_detect": "Detectează ferestrele deschise din temperatură",
+            "other_heat": "Alte dispozitive care încălzesc camera"
+          },
+          "data_description": {
+            "window_sensors": "Ferestrele și ușile camerei. Lasă gol dacă nu ai senzori (te poate ajuta detecția din temperatură de mai jos).",
+            "linked_window_sensors": "Ferestre din alte camere care răcesc și camera asta, de ex. ușa de balcon din living pentru hol.",
+            "window_drop_detect": "O scădere bruscă a temperaturii contează ca fereastră deschisă timp de 15 minute. Util pentru camere fără senzori de fereastră.",
+            "other_heat": "Dispozitive folosite de om pentru a încălzi camera, de exemplu un split. Cât unul încălzește (în modul încălzire; în auto doar cât spune că încălzește), camera nu încălzește din dispozitivele ei, ca la o fereastră deschisă pe antiîngheț, și nu se învață nimic între timp. HCC doar le citește, nu le comandă. Nu un dispozitiv al camerei."
+          }
+        },
+        "schedule": {
+          "title": "Program",
+          "data": {
+            "schedule_source": "Sursa programului",
+            "optimal_start": "Pornire anticipată",
+            "optimal_stop": "Oprire anticipată"
+          },
+          "data_description": {
+            "schedule_source": "Program intern: scris aici sau editat din card. Helper Program: un helper Schedule din Home Assistant alege între două niveluri.",
+            "optimal_start": "Pornește încălzirea mai devreme ca nivelul următor să fie atins la timp. Viteza de încălzire se învață în câteva zile.",
+            "optimal_stop": "Coboară nivelul înainte de următorul mai rece, cât de devreme se poate răci camera fără să iasă din confortul nivelului curent. Răcirea se învață din perioadele fără cerere de căldură. Are nevoie de o temperatură exterioară (senzor sau meteo) în setările casei; apare doar atunci."
+          }
+        },
+        "extras": {
+          "title": "Extra",
+          "data": {
+            "device_change": "Schimbare pe un termostat",
+            "solar_offset": "Câștig solar",
+            "valve_exercise": "Mișcarea robinetelor"
+          },
+          "data_description": {
+            "device_change": "Cu mai multe termostate în cameră. Doar acel termostat: o temperatură sau un preset setat pe un termostat rămâne doar pe el (celelalte păstrează decizia). Toată camera: se ia ca o schimbare din card, trimisă tuturor termostatelor din cameră (fiecare în limitele și cu offsetul lui); un preset al unui nivel setează acel nivel. Oprirea și un preset care nu e nivel (boost) rămân pe acel termostat. Cu toată camera, se recomandă oprirea funcțiilor termostatelor care le schimbă singure ținta (detecția ferestrei, boost) și folosirea senzorilor de fereastră în cameră.",
+            "solar_offset": "Valoare negativă (de ex. -1) coboară ținta cât e soare, pentru camerele încălzite de soare. Folosește entitatea meteo a casei (apare doar dacă e setată). 0 = oprit. Separat de această setare, cât încălzește soarele camera se învață singur, pentru pornirea și oprirea anticipată.",
+            "valve_exercise": "Deschide TRV-urile complet 5 minute o dată pe săptămână, contra calcarului, în orice mod (și vara). O pauză, o modificare manuală sau o fereastră deschisă o amână pentru mai târziu în aceeași zi; nu cere căldură."
+          }
+        },
+        "levels_nearby": {
+          "title": "Aproape",
+          "data": {
+            "nearby_temp": "Temperatură fixă pentru „aproape”"
+          },
+          "data_description": {
+            "nearby_temp": "Temperatura trimisă cât nimeni nu e acasă și cineva e aproape. Se poate schimba și din card."
+          }
+        },
+        "sensors_details": {
+          "title": "Senzori: detalii",
+          "data": {
+            "temperature_aggregation": "Mai mulți senzori",
+            "calibration_entities": "Entități de calibrare",
+            "occupancy_minutes": "Eco după lipsă de ocupare de",
+            "occupancy_return_minutes": "Revenire din eco după prezență de",
+            "hysteresis": "Histerezis"
+          },
+          "data_description": {
+            "temperature_aggregation": "Cu mai mulți senzori: media, cel mai rece sau mediana.",
+            "calibration_entities": "Entitățile number ale TRV-urilor (offset sau temperatură externă).",
+            "occupancy_minutes": "Cât timp trebuie să fie camera goală până la eco.",
+            "occupancy_return_minutes": "Cât timp trebuie să fie cineva prezent fără întrerupere până când o cameră aflată pe eco din lipsă de ocupare revine la program. 0 = imediat (ca înainte). O vizită mai scurtă (cineva ia ceva și pleacă) lasă camera pe eco, iar numărătoarea reîncepe la următoarea prezență. Prezența se numără fără întrerupere: un senzor de mișcare care se stinge între mișcări reia numărătoarea, deci se potrivește mai bine un senzor de prezență (mmWave) sau unul de mișcare cu timp lung de stingere.",
+            "hysteresis": "Cu un senzor de cameră, decide antiînghețul: sub el TRV-urile sunt forțate să se deschidă, până la antiîngheț plus această valoare. Cu Se încălzește la ocazie: cât centrala merge pentru alte camere, camera se încălzește la ocazie când e sub țintă cu mai puțin de această valoare (încă nu cere căldură)."
+          }
+        },
+        "windows_details": {
+          "title": "Ferestre: întârzieri și acțiune",
+          "data": {
+            "window_open_delay": "Întârziere la deschidere",
+            "window_close_delay": "Întârziere la închidere",
+            "window_action": "Când o fereastră e deschisă",
+            "window_drop_degrees": "Scădere de temperatură",
+            "window_drop_minutes": "În"
+          },
+          "data_description": {
+            "window_open_delay": "Cât trebuie să stea fereastra deschisă până reacționează încălzirea. O aerisire mai scurtă e ignorată.",
+            "window_close_delay": "Cât se așteaptă după închidere până la reluarea încălzirii.",
+            "window_action": "Antiîngheț păstrează o temperatură minimă. Oprire oprește încălzirea.",
+            "window_drop_degrees": "Scăderea care contează ca fereastră deschisă.",
+            "window_drop_minutes": "Timpul în care trebuie să apară scăderea."
+          }
+        },
+        "schedule_internal": {
+          "title": "Program",
+          "data": {
+            "schedule": "Program"
+          },
+          "description": "Un profil pe linie: `profil: HH:MM preset, HH:MM preset`. Zilele fiecărui profil și dacă e pornit se setează în card (Program). Profilurile mai vechi numite workday, weekend sau mon…sun își păstrează zilele. {error}",
+          "data_description": {
+            "schedule": "de ex. `workday: 00:00 sleep, 06:00 home, 22:00 sleep`. Mai simplu de editat din card."
+          }
+        },
+        "schedule_helper": {
+          "title": "Helper Program",
+          "data": {
+            "schedule_helper": "Helper Program",
+            "helper_on_preset": "Nivel cât helperul e pornit",
+            "helper_off_preset": "Nivel cât helperul e oprit"
+          },
+          "data_description": {
+            "schedule_helper": "Un helper Schedule din Home Assistant (Setări → Ajutoare).",
+            "helper_on_preset": "Nivelul cât helperul e pornit.",
+            "helper_off_preset": "Nivelul cât helperul e oprit."
+          }
+        },
+        "schedule_optimal": {
+          "title": "Pornire / oprire anticipată",
+          "data": {
+            "optimal_start_max_minutes": "Anticipare maximă",
+            "optimal_stop_minutes": "Oprire anticipată maximă",
+            "stop_tolerance": "Toleranța opririi anticipate"
+          },
+          "data_description": {
+            "optimal_start_max_minutes": "Nu pornește niciodată mai devreme de atât.",
+            "optimal_stop_minutes": "Nu se oprește niciodată mai devreme de atât. Până se învață răcirea, nivelul mai mic începe cu atât mai devreme.",
+            "stop_tolerance": "Pentru termostatele care raportează hvac_action: cât poate coborî camera sub nivelul curent până la schimbarea din program (confortul ei). 0 = camera nu are voie să coboare sub nivel, deci se oprește mai devreme doar când e mai caldă decât nivelul."
+          }
+        },
+        "extras_valves": {
+          "title": "Mișcarea robinetelor",
+          "data": {
+            "valve_exercise_day": "Ziua",
+            "valve_exercise_time": "Ora"
+          },
+          "data_description": {
+            "valve_exercise_day": "Ziua mișcării robinetelor.",
+            "valve_exercise_time": "Ora mișcării robinetelor (ideal când nu e nevoie de căldură)."
+          }
+        },
+        "control_boost": {
+          "title": "Încălzire după senzorul camerei",
+          "description": "Cât camera cere căldură, TRV-urile primesc temperatura cât încălzește, în rest ținta. Camera cere căldură de la ținta minus histerezisul până la ținta plus histerezisul, măsurat de senzorul camerei.",
+          "data": {
+            "trv_boost_temperature": "Temperatura cât încălzește",
+            "hysteresis": "Histerezis",
+            "inertia_control": "Folosește inerția învățată"
+          },
+          "data_description": {
+            "trv_boost_temperature": "Trimisă TRV-urilor cât camera cere căldură, niciodată sub țintă și niciodată peste temperatura maximă a casei sau a TRV-urilor. Gol = temperatura maximă a casei.",
+            "hysteresis": "Camera cere căldură sub ținta minus această valoare și se oprește peste ținta plus această valoare, măsurat de senzorul camerei.",
+            "inertia_control": "După ce camera a învățat cât de încet reacționează încălzirea, încălzirea se termină puțin mai devreme când căldura deja dată ar duce singură camera până la limita de sus a histerezisului și începe puțin mai devreme când camera ar coborî la limita de jos înainte să ajungă căldura. Banda rămâne limita. Oprit: decide doar histerezisul."
+          }
+        }
+      },
+      "abort": {
+        "reconfigure_successful": "Salvat."
+      },
+      "error": {
+        "no_devices": "Alege cel puțin un dispozitiv.",
+        "duplicate_names": "Două niveluri au același nume.",
+        "invalid_schedule": "Program invalid.",
+        "helper_required": "Alege helperul de program.",
+        "sensor_required": "Releele au nevoie de un senzor de temperatură al camerei.",
+        "entity_in_room": "{entity} e deja comandat de {owner}. Un dispozitiv poate fi comandat de o singură cameră.",
+        "entity_is_source": "{entity} e sursa de căldură a casei {owner}. Nu poate fi și dispozitivul unei camere.",
+        "entity_is_gt_heater": "{entity} e releul unui Generic Thermostat folosit de {owner}. Nu poate fi comandat și aici.",
+        "room_sensor_is_outdoor": "{entity} e senzorul exterior al casei {owner}. Alege un senzor din cameră.",
+        "humidity_sensor_is_outdoor": "{entity} e pe dispozitivul senzorului exterior sau al entității meteo a casei {owner}: măsoară afară. Alege un senzor de umiditate din cameră.",
+        "boost_sensor_required": "Încălzirea după senzorul camerei are nevoie de un senzor de temperatură al camerei.",
+        "boost_temperature_only": "Încălzirea după senzorul camerei merge doar cu comanda Temperatură.",
+        "invalid_level_name": "Numele de nivel „{name}” nu poate fi folosit în program: folosește litere, cifre, spații, „_” sau „-” (fără „,” „:” „#”).",
+        "level_name_is_key": "Numele „{name}” e numele intern al altui nivel în program (home, sleep, eco, away, comfort, activity, frost): alege altul.",
+        "calibration_sensor_required": "Calibrarea TRV scrie temperatura camerei în TRV, deci are nevoie de un senzor de temperatură al camerei. Adaugă unul sau pune calibrarea pe Oprit.",
+        "calibration_entities_required": "Alege entitățile number ale TRV-ului în care scrie calibrarea (offset-ul sau intrarea de temperatură externă), sau pune calibrarea pe Oprit în pagina anterioară.",
+        "entity_is_circuit": "{entity} e releul unui circuit al casei {owner}. Nu poate fi și dispozitivul unei camere sau alt circuit.",
+        "other_heat_own_device": "Un dispozitiv al camerei nu poate fi și altă căldură a ei.",
+        "room_users_own_device": "Un termostat sau un releu al camerei nu poate spune cine o folosește.",
+        "no_relay_needs_source": "Fără releu, camera are nevoie de sursa de căldură a casei: caloriferele ei încălzesc odată cu cazanul."
+      }
+    },
+    "scenario": {
+      "entry_type": "Scenariu",
+      "initiate_flow": {
+        "user": "Adaugă scenariu",
+        "reconfigure": "Reconfigurează scenariul"
+      },
+      "step": {
+        "rooms": {
+          "title": "Scenariu",
+          "description": "Un scenariu pornește profiluri alese în mai multe camere odată, din selectul *Scenariu* al casei (sau dintr-o automatizare). Nu adaugă nimic al lui: alegerea lui face în fiecare cameră ce face selectul ei de profil.",
+          "data": {
+            "name": "Nume",
+            "rooms": "Camere"
+          },
+          "data_description": {
+            "name": "Apare în selectul Scenariu al casei, de exemplu Lucru de acasă.",
+            "rooms": "Doar camerele cu programul lor. Camerele lăsate afară își păstrează profilurile."
+          }
+        },
+        "profiles": {
+          "title": "Profilurile pentru {scenario}",
+          "description": "Pentru fiecare cameră, profilurile de pornit. Profilurile active pe aceleași zile se opresc, ca atunci când pornești unul din card. Profilurile unei camere nu au voie să aibă zile comune."
+        }
+      },
+      "error": {
+        "name_required": "Introdu un nume.",
+        "name_taken": "Alt scenariu al acestei case are acest nume.",
+        "rooms_required": "Alege cel puțin o cameră.",
+        "profiles_required": "Alege cel puțin un profil.",
+        "profiles_overlap": "Aceste profiluri au zile comune: {overlap}. Alege profiluri pentru zile diferite."
+      },
+      "abort": {
+        "reconfigure_successful": "Scenariul a fost salvat.",
+        "house_not_loaded": "Casa nu rulează; scenariile se pot edita după ce pornește.",
+        "no_rooms": "Nu există nicio cameră cu program propriu în această casă."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "presence": {
+        "name": "Prezență",
+        "state": {
+          "home": "Acasă",
+          "nearby": "Aproape",
+          "far": "Departe"
+        }
+      },
+      "outdoor_average": {
+        "name": "Medie afară"
+      },
+      "heating_runtime": {
+        "name": "Timp de încălzire"
+      },
+      "time_away": {
+        "name": "Timp plecați"
+      },
+      "time_unoccupied": {
+        "name": "Timp cu camere goale"
+      },
+      "time_optimal_stop": {
+        "name": "Timp în oprire anticipată"
+      },
+      "time_window": {
+        "name": "Timp cu fereastra deschisă"
+      },
+      "decision": {
+        "name": "Decizie",
+        "state": {
+          "starting": "Pornire",
+          "frost_protection": "Antiîngheț",
+          "maximum_temperature": "Temperatură maximă",
+          "pause": "Pauză",
+          "mode_off": "Mod oprit",
+          "summer": "Mod vară",
+          "out_of_season": "În afara sezonului",
+          "valve_exercise": "Mișcarea robinetelor",
+          "window_open": "Fereastră deschisă",
+          "other_heat": "Încălzită de alt dispozitiv",
+          "manual_override": "Modificare manuală",
+          "vacation": "Vacanță",
+          "house_away": "Mod plecat",
+          "presence_far": "Departe",
+          "presence_nearby": "Aproape",
+          "room_unoccupied": "Cameră neocupată",
+          "sensor_fallback": "Senzor indisponibil",
+          "schedule": "Program",
+          "optimal_start": "Pornire anticipată",
+          "optimal_stop": "Oprire anticipată",
+          "outdoor_cutoff": "Cald afară",
+          "room_users": "Nimeni din cameră acasă"
+        }
+      },
+      "target_temperature": {
+        "name": "Temperatură țintă"
+      },
+      "room_temperature": {
+        "name": "Temperatura camerei"
+      },
+      "next_change": {
+        "name": "Următoarea schimbare"
+      },
+      "heating_rate": {
+        "name": "Viteză de încălzire"
+      },
+      "cooling_rate": {
+        "name": "Viteză de răcire"
+      }
+    },
+    "binary_sensor": {
+      "heating_season": {
+        "name": "Sezon de încălzire"
+      },
+      "outdoor_cutoff": {
+        "name": "Cald afară"
+      },
+      "heat_demand": {
+        "name": "Cerere de căldură"
+      },
+      "window_open": {
+        "name": "Fereastră deschisă"
+      },
+      "manual_override": {
+        "name": "Modificare manuală"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mod",
+        "state": {
+          "auto": "Auto",
+          "away": "Plecat",
+          "vacation": "Vacanță",
+          "off": "Oprit",
+          "summer": "Vară"
+        }
+      },
+      "scenario": {
+        "name": "Scenariu"
+      },
+      "schedule_profile": {
+        "name": "Profil de program",
+        "state_attributes": {
+          "today": {
+            "name": "Folosit azi"
+          }
+        }
+      },
+      "heat_source": {
+        "name": "Sursa de căldură",
+        "state": {
+          "auto": "Automat",
+          "primary": "Principală",
+          "secondary": "Secundară"
+        },
+        "state_attributes": {
+          "active": {
+            "name": "În uz",
+            "state": {
+              "primary": "Principală",
+              "secondary": "Secundară"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "pause": {
+        "name": "Pauză"
+      },
+      "guest_mode": {
+        "name": "Mod oaspeți"
+      },
+      "child_lock": {
+        "name": "Blocare modificări"
+      }
+    },
+    "number": {
+      "level_home": {
+        "name": "Nivel Home"
+      },
+      "level_sleep": {
+        "name": "Nivel Sleep"
+      },
+      "level_eco": {
+        "name": "Nivel Eco"
+      },
+      "level_away": {
+        "name": "Nivel Away"
+      },
+      "level_comfort": {
+        "name": "Nivel Comfort"
+      },
+      "level_activity": {
+        "name": "Nivel Activity"
+      },
+      "level_nearby": {
+        "name": "Temperatură „aproape”"
+      },
+      "level_custom": {
+        "name": "Nivel {name}"
+      }
+    },
+    "datetime": {
+      "vacation_start": {
+        "name": "Început vacanță"
+      },
+      "vacation_end": {
+        "name": "Sfârșit vacanță"
+      }
+    },
+    "button": {
+      "clear_overrides": {
+        "name": "Anulează modificările manuale"
+      },
+      "reevaluate": {
+        "name": "Reevaluează"
+      },
+      "clear_vacation": {
+        "name": "Șterge vacanța"
+      },
+      "clear_override": {
+        "name": "Anulează modificarea manuală"
+      },
+      "reset_learning": {
+        "name": "Resetează învățarea"
+      }
+    }
+  },
+  "selector": {
+    "home_rule": {
+      "options": {
+        "any": "Cel puțin o persoană e acasă",
+        "all": "Toți sunt acasă"
+      }
+    },
+    "season_mode": {
+      "options": {
+        "always": "Mereu",
+        "dates": "Între date",
+        "auto": "Automat (temperatura exterioară)"
+      }
+    },
+    "override_mode": {
+      "options": {
+        "fixed": "Durată fixă",
+        "until_next_reevaluation": "Până la următoarea reevaluare"
+      }
+    },
+    "override_scope": {
+      "options": {
+        "room": "Doar acea cameră",
+        "house": "Toată casa"
+      }
+    },
+    "source": {
+      "options": {
+        "generic_thermostat": "Generic Thermostat",
+        "climate": "Alte termostate / TRV-uri",
+        "switch": "Comutator (releu)"
+      }
+    },
+    "house_source": {
+      "options": {
+        "generic_thermostat": "Generic Thermostat",
+        "climate": "Alt termostat pentru toată casa",
+        "switch": "Comutator (releu)",
+        "none": "Fiecare cameră se încălzește separat (TRV-uri, radiatoare, AC)"
+      }
+    },
+    "command_mode": {
+      "options": {
+        "temperature": "Temperatură",
+        "preset": "Preset",
+        "hvac_mode": "Pornit / oprit (hvac mode)"
+      }
+    },
+    "nearby_mode": {
+      "options": {
+        "preset": "Preset eco",
+        "temperature": "Temperatură fixă"
+      }
+    },
+    "aggregation": {
+      "options": {
+        "mean": "Medie",
+        "min": "Minim",
+        "median": "Mediană"
+      }
+    },
+    "calibration": {
+      "options": {
+        "off": "Oprit",
+        "offset": "Offset",
+        "external": "Temperatură externă"
+      }
+    },
+    "window_action": {
+      "options": {
+        "frost": "Antiîngheț",
+        "off": "Oprire"
+      }
+    },
+    "schedule_source": {
+      "options": {
+        "internal": "Program intern",
+        "helper": "Helper Program"
+      }
+    },
+    "preset": {
+      "options": {
+        "home": "Home",
+        "sleep": "Sleep",
+        "eco": "Eco",
+        "away": "Away",
+        "comfort": "Comfort",
+        "activity": "Activity"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "Luni",
+        "tue": "Marți",
+        "wed": "Miercuri",
+        "thu": "Joi",
+        "fri": "Vineri",
+        "sat": "Sâmbătă",
+        "sun": "Duminică"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "source_criterion": {
+      "options": {
+        "none": "Niciunul (de mână sau dintr-o automatizare)",
+        "pv_surplus": "Surplus PV",
+        "cold": "Frig afară",
+        "cheap_power": "Curent ieftin",
+        "entity": "Entitate proprie"
+      }
+    },
+    "device_change": {
+      "options": {
+        "device": "Doar acel termostat",
+        "room": "Toată camera"
+      }
+    },
+    "shown_modes": {
+      "options": {
+        "away": "Plecat",
+        "vacation": "Vacanță",
+        "off": "Oprit",
+        "summer": "Vară"
+      }
+    },
+    "shown_buttons": {
+      "options": {
+        "pause": "Pauză",
+        "guests": "Oaspeți",
+        "vacation": "Vacanță",
+        "reevaluate": "Reevaluează",
+        "automatic": "Automat (anulează modificările manuale)"
+      }
+    }
+  },
+  "services": {
+    "set_override": {
+      "name": "Setează modificare manuală",
+      "description": "Setează un nivel sau o temperatură și o păstrează ca modificare manuală.",
+      "fields": {
+        "room": {
+          "name": "Cameră",
+          "description": "Numele sau id-ul camerei."
+        },
+        "entity_id": {
+          "name": "Entități",
+          "description": "Orice entitate a camerei (sau termostatul ei)."
+        },
+        "preset": {
+          "name": "Preset",
+          "description": "Nivelul de setat."
+        },
+        "temperature": {
+          "name": "Temperatură",
+          "description": "Temperatura de setat, în unitatea casei (°C sau °F)."
+        },
+        "duration_hours": {
+          "name": "Durată",
+          "description": "Ore; gol = regula configurată pentru modificări manuale."
+        }
+      }
+    },
+    "clear_override": {
+      "name": "Anulează modificarea manuală",
+      "description": "Revine la controlul automat (toate camerele dacă nu e dată niciuna).",
+      "fields": {
+        "room": {
+          "name": "Cameră",
+          "description": "Numele sau id-ul camerei."
+        },
+        "entity_id": {
+          "name": "Entități",
+          "description": "Orice entitate a camerei (sau termostatul ei)."
+        }
+      }
+    },
+    "set_vacation": {
+      "name": "Setează vacanța",
+      "description": "Setează perioada de vacanță; valorile goale o șterg.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casă",
+          "description": "Necesar doar cu mai multe case."
+        },
+        "start": {
+          "name": "Început vacanță",
+          "description": "Începutul vacanței."
+        },
+        "end": {
+          "name": "Sfârșit vacanță",
+          "description": "Sfârșitul vacanței (preîncălzirea începe mai devreme)."
+        }
+      }
+    },
+    "reevaluate": {
+      "name": "Reevaluează",
+      "description": "Evaluează acum toate camerele.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casă",
+          "description": "Necesar doar cu mai multe case."
+        }
+      }
+    },
+    "set_schedule": {
+      "name": "Setează programul",
+      "description": "Înlocuiește programul unei camere.",
+      "fields": {
+        "room": {
+          "name": "Cameră",
+          "description": "Numele sau id-ul camerei."
+        },
+        "entity_id": {
+          "name": "Entități",
+          "description": "Orice entitate a camerei (sau termostatul ei)."
+        },
+        "schedule": {
+          "name": "Program",
+          "description": "de ex. `workday: 00:00 sleep, 06:00 home, 22:00 sleep`"
+        },
+        "profiles": {
+          "name": "Profiluri",
+          "description": "Profiluri ca obiect: nume profil -> listă de ore și preseturi (folosit de card)."
+        },
+        "profile_days": {
+          "name": "Zilele profilurilor",
+          "description": "Zilele și pornit / oprit pentru fiecare profil: nume profil -> days (all, workday, weekend sau o listă din mon … sun) și enabled (true / false). Folosit de card. Profilurile pornite nu se pot suprapune."
+        }
+      }
+    },
+    "advance_schedule": {
+      "name": "Următorul acum",
+      "description": "Mută programul camerei la nivelul următor de acum, până vine acea schimbare (sau înapoi la program cu Anulează). Doar cât camera urmează programul.",
+      "fields": {
+        "room": {
+          "name": "Cameră",
+          "description": "Numele sau id-ul camerei."
+        },
+        "entity_id": {
+          "name": "Entități",
+          "description": "Orice entitate a camerei (sau termostatul ei)."
+        },
+        "cancel": {
+          "name": "Anulează",
+          "description": "Înapoi la program, așa cum e."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "house_not_found": {
+      "message": "Nu există o casă Hush Climate Control cu id-ul {entry}."
+    },
+    "house_ambiguous": {
+      "message": "Sunt configurate mai multe case; dă config_entry_id."
+    },
+    "room_not_found": {
+      "message": "Nicio cameră potrivită."
+    },
+    "preset_or_temperature": {
+      "message": "Dă fie un preset, fie o temperatură."
+    },
+    "unknown_preset": {
+      "message": "Preset necunoscut: {preset}."
+    },
+    "vacation_order": {
+      "message": "Sfârșitul trebuie să fie după început."
+    },
+    "schedule_or_profiles": {
+      "message": "Dă fie schedule, fie profiles."
+    },
+    "schedule_external": {
+      "message": "Camera folosește un helper de program; editează helperul."
+    },
+    "invalid_schedule": {
+      "message": "Program invalid: {error}"
+    },
+    "temperature_invalid": {
+      "message": "Temperatura trebuie să fie un număr."
+    },
+    "duration_invalid": {
+      "message": "Durata trebuie să fie între {min} și {max} ore."
+    },
+    "advance_unavailable": {
+      "message": "{room} nu urmează acum programul sau nu are un nivel următor la care să treacă."
+    }
+  },
+  "issues": {
+    "scenario_problem": {
+      "title": "Scenariul {scenario} nu poate fi aplicat complet",
+      "description": "În casa {house}, scenariul **{scenario}** are camere care sunt sărite când e ales: {details}.\n\nReconfigurează scenariul (Setări → Dispozitive și servicii → Hush Climate Control) sau șterge-l. Mesajul dispare singur după ce problema e rezolvată."
+    }
+  }
+}

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from custom_components.advanced_climate.window import TemperatureDrop, WindowState
+from custom_components.hush_climate.window import TemperatureDrop, WindowState
 
 T0 = datetime(2026, 11, 2, 8, 0, tzinfo=UTC)
 SENSOR = ("sensor.living",)

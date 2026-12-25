@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
 
 ROOM = {"source": "climate", "climates": ["climate.trv"], "command_mode": "temperature"}
 

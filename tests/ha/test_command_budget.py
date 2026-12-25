@@ -213,7 +213,7 @@ class House:
 
     async def run(self, hours: float) -> None:
         for _ in range(int(hours * 3600 / STEP)):
-            for entry in self.hass.config_entries.async_entries("advanced_climate"):
+            for entry in self.hass.config_entries.async_entries("hush_climate"):
                 house = getattr(entry, "runtime_data", None)
                 for room in house.rooms.values() if house else []:
                     if room.decision is not None and room.decision.rule == "manual_override":

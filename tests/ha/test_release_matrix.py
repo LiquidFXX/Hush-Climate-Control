@@ -20,9 +20,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import async_mock_service
 
-from custom_components.advanced_climate.const import DOMAIN
-from custom_components.advanced_climate.diagnostics import async_get_config_entry_diagnostics
-from custom_components.advanced_climate.websocket import HISTORY, WEEK, ws_history, ws_week
+from custom_components.hush_climate.const import DOMAIN
+from custom_components.hush_climate.diagnostics import async_get_config_entry_diagnostics
+from custom_components.hush_climate.websocket import HISTORY, WEEK, ws_history, ws_week
 from tests.ha.test_ha_devices import _house, _tick, _unload
 
 TRV = {"hvac_modes": ["heat", "off"], "min_temp": 5.0, "max_temp": 30.0}
@@ -183,7 +183,7 @@ async def test_a_day_and_a_half_of_a_house(
     async_mock_service(hass, "climate", "set_temperature")
     async_mock_service(hass, "climate", "set_hvac_mode")
     _env(hass)
-    caplog.set_level(logging.WARNING, logger="custom_components.advanced_climate")
+    caplog.set_level(logging.WARNING, logger="custom_components.hush_climate")
     entry = await _house(hass, freezer, rooms, at="2026-10-12 04:00:00+00:00", **options)
     first = rooms[0][0]
     # 36 hours in steps of 10 minutes, from Monday 07:00 (local time).

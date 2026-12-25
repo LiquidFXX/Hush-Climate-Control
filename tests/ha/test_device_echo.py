@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from homeassistant.core import State
 
-from custom_components.advanced_climate.device_echo import (
+from custom_components.hush_climate.device_echo import (
     DeviceLimits,
     SentValues,
     close,

@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, cal
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from custom_components.advanced_climate import util
+from custom_components.hush_climate import util
 from tests.ha.test_ha_devices import _house, _room, _unload
 
 STUCK = "climate.stuck"

@@ -47,7 +47,7 @@ test("presses move the target at once by 0.1; one manual change 2 s after the la
   await p.waitForTimeout(1500);
   eq((await services(p)).length, 0, "nothing sent while pressing");
   await p.waitForTimeout(800);
-  eq(await services(p), [{ domain: "advanced_climate", service: "set_override", data: { room: "r1", temperature: 21.4 } }], "one call");
+  eq(await services(p), [{ domain: "hush_climate", service: "set_override", data: { room: "r1", temperature: 21.4 } }], "one call");
 });
 
 test("− lowers; + then − back to the target sends nothing", async (p) => {

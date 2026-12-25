@@ -12,7 +12,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
 from tests.ha.test_combinations import BOILER, FLOOR, RADIATORS, Trvs, _on, _steps
 from tests.ha.test_ha_config_flow import _house_with_rooms, _until
 from tests.ha.test_ha_devices import _house, _room, _tick, _unload

@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "custom_components" / "advanced_climate"
+PACKAGE = ROOT / "custom_components" / "hush_climate"
 # --rotate: the mutants are split in this many parts, a weekly run reaches about one.
 ROTATE_PARTS = 3
 # Constants only: a changed constant is a changed setting, not a mistake in the logic.

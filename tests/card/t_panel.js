@@ -1,4 +1,4 @@
-// The SHC panel: the house on top, the rooms on the side, the chosen room in the middle.
+// The HCC panel: the house on top, the rooms on the side, the chosen room in the middle.
 const ROOMS = [
   { id: "r1", name: "Bedroom", humidity: 62, wall: 84.4, alerts: [{ code: "mold_risk", params: { surface: 84, humidity: 62 }, room: "r1", message: "m" }] },
   { id: "r2", name: "Office", learned: false, source: "climate", climates: ["climate.office"],
@@ -55,7 +55,7 @@ test("the house on top, every room on the side, the first room open", async (p) 
 test("a room row opens that room; the address and the browser keep it", async (p) => {
   await openPanel(p, { rooms: ROOMS });
   await clickIn(p, '.pside [data-action="fold"][data-key="room-r2"]'); await p.waitForTimeout(150);
-  const r = await inPanel(p, (sr) => ({ open: sr.querySelector(".pmain .block.room").innerText.includes("Office"), hash: location.hash, kept: localStorage.getItem("shc-panel-room") }));
+  const r = await inPanel(p, (sr) => ({ open: sr.querySelector(".pmain .block.room").innerText.includes("Office"), hash: location.hash, kept: localStorage.getItem("hcc-panel-room") }));
   eq(r, { open: true, hash: "#r2", kept: "r2" }, "chosen");
   // A new panel (the page opened again) opens the same room.
   await p.evaluate(() => { history.replaceState(null, "", location.pathname); });
@@ -64,7 +64,7 @@ test("a room row opens that room; the address and the browser keep it", async (p
   // The address wins.
   await p.evaluate(() => { location.hash = "#r3"; }); await p.waitForTimeout(150);
   ok(await inPanel(p, (sr) => sr.querySelector(".pmain .block.room").innerText.includes("Living")), "from the address");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("nothing of the card is missing: every text and control of the house and of each room", async (p) => {
@@ -109,7 +109,7 @@ test("the sections of the open room work as in the card (details, chart window)"
   eq(await inPanel(p, (sr) => { const d = sr.querySelector("dialog.chartpop"); return d && d.matches(":modal"); }), true, "modal chart window");
   await clickIn(p, '[data-action="closechart"]'); await p.waitForTimeout(150);
   eq(await inPanel(p, (sr) => !!sr.querySelector("dialog.chartpop")), false, "closed");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("a level of the level row opens For a while with it marked; set only by a tap there", async (p) => {
@@ -124,13 +124,13 @@ test("a level of the level row opens For a while with it marked; set only by a t
   eq(st, { open: true, picked: ["eco"], focus: "eco" }, "For a while open, Eco marked and focused");
   eq(await p.evaluate(() => calls.service.length), before, "nothing set by the level row");
   await clickIn(p, '.pmain [data-action="quick-preset"][data-preset="eco"]'); await p.waitForTimeout(150);
-  eq(await p.evaluate(() => calls.service.at(-1)), { domain: "advanced_climate", service: "set_override", data: { room: "r1", preset: "eco" } }, "set there");
+  eq(await p.evaluate(() => calls.service.at(-1)), { domain: "hush_climate", service: "set_override", data: { room: "r1", preset: "eco" } }, "set there");
   eq(await inPanel(p, (sr) => sr.querySelectorAll(".pmain .preset.picked").length), 0, "the mark goes once set");
   // Without For a while the levels only show.
   await openPanel(p, { rooms: ROOMS });
   await p.evaluate(() => { panel._config.show_quick_override = false; panel._lastKey = ""; panel._render(); });
   eq(await inPanel(p, (sr) => [sr.querySelectorAll(".pmain button.prw-level").length, sr.querySelectorAll(".pmain .prw-level").length > 0]), [0, true], "plain levels");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("a level marked from the level row: its temperature in the field, Set sets the level; a typed number takes over", async (p) => {
@@ -139,13 +139,13 @@ test("a level marked from the level row: its temperature in the field, Set sets 
   eq(await inPanel(p, (sr) => sr.querySelector('.pmain input[data-quick="temp"]').value), "18", "Eco's temperature in the field");
   await inPanel(p, (sr) => { const h = sr.querySelector('.pmain input[data-quick="hours"]'); h.value = "2"; h.dispatchEvent(new Event("input", { bubbles: true })); });
   await clickIn(p, '.pmain [data-action="quick-temp"]'); await p.waitForTimeout(150);
-  eq(await p.evaluate(() => calls.service.at(-1)), { domain: "advanced_climate", service: "set_override", data: { room: "r1", preset: "eco", duration_hours: 2 } }, "Set sets the level, with the hours");
+  eq(await p.evaluate(() => calls.service.at(-1)), { domain: "hush_climate", service: "set_override", data: { room: "r1", preset: "eco", duration_hours: 2 } }, "Set sets the level, with the hours");
   await clickIn(p, '.pmain button.prw-level[data-preset="eco"]'); await p.waitForTimeout(150);
   await inPanel(p, (sr) => { const t = sr.querySelector('.pmain input[data-quick="temp"]'); t.value = "19.5"; t.dispatchEvent(new Event("input", { bubbles: true })); });
   eq(await inPanel(p, (sr) => sr.querySelectorAll(".pmain .preset.picked").length), 0, "the mark goes when a number is typed");
   await clickIn(p, '.pmain [data-action="quick-temp"]'); await p.waitForTimeout(150);
-  eq(await p.evaluate(() => calls.service.at(-1)), { domain: "advanced_climate", service: "set_override", data: { room: "r1", temperature: 19.5 } }, "Set sets the number typed");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  eq(await p.evaluate(() => calls.service.at(-1)), { domain: "hush_climate", service: "set_override", data: { room: "r1", temperature: 19.5 } }, "Set sets the number typed");
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("the chosen room glows in the accent, not a bar bent by the corners, and the list leaves room for the glow", async (p) => {
@@ -160,7 +160,7 @@ test("the chosen room glows in the accent, not a bar bent by the corners, and th
   ok(r.shadow !== "none" && !r.shadow.includes("inset"), "outer glow: " + r.shadow);
   ok(r.gap >= 12, "a space between the rows for the glow: " + r.gap);
   ok(r.left >= 12 && r.top >= 12, `room for the glow inside the list (its padding): ${r.left}, ${r.top}`);
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("side by side: the chart as tall as the room, a space between the house and the rooms", async (p) => {
@@ -189,7 +189,7 @@ test("the panel sends what the card sends (mode, a room for a while)", async (p)
   await clickIn(p, '.pmain [data-action="quick-preset"][data-preset="eco"]'); await p.waitForTimeout(100);
   const s = await p.evaluate(() => calls.service.map((c) => [c.domain, c.service, c.data.option || c.data.preset]));
   eq(s[0], ["select", "select_option", "away"], "mode");
-  eq(s.at(-1), ["advanced_climate", "set_override", "eco"], "for a while");
+  eq(s.at(-1), ["hush_climate", "set_override", "eco"], "for a while");
 });
 
 test("phone: the house and the list, a room on the whole screen, Back to the list", async (p) => {
@@ -203,7 +203,7 @@ test("phone: the house and the list, a room on the whole screen, Back to the lis
   eq(await p.evaluate(() => location.hash), "", "address without a room");
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   ok(overflow <= 0, "no sideways scroll: " + overflow);
-  await p.evaluate(() => localStorage.removeItem("shc-panel-room"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-room"));
 }, { viewport: { width: 390, height: 844 }, touch: true });
 
 test("no houses yet: says so", async (p) => {
@@ -223,7 +223,7 @@ test("hover lights the whole row of a room, not a box inside it; a click on its 
   eq(hover.button, "rgba(0, 0, 0, 0)", "no box inside the row");
   await p.mouse.click(at[2], at[3]); await p.waitForTimeout(150);
   ok(await inPanel(p, (sr) => sr.querySelector(".pmain .block.room").innerText.includes("Office")), "opened from the margin");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("two houses: both on top, the rooms under the name of their house", async (p) => {
@@ -232,7 +232,7 @@ test("two houses: both on top, the rooms under the name of their house", async (
     const b = makeHass({ entry: "e2", houseName: "Cabin", prefix: "cabin", rooms: [{ id: "c1", name: "Loft", prefix: "loft" }] });
     Object.assign(a.states, b.states);
     const host = document.getElementById("host"); host.innerHTML = ""; host.style.maxWidth = "none";
-    window.panel = document.createElement("shc-panel"); panel.hass = a; host.appendChild(panel);
+    window.panel = document.createElement("hcc-panel"); panel.hass = a; host.appendChild(panel);
   });
   await p.waitForTimeout(250);
   const r = await inPanel(p, (sr) => ({
@@ -241,14 +241,14 @@ test("two houses: both on top, the rooms under the name of their house", async (
   }));
   eq(r.houses, 2, "two houses");
   eq(r.list, ["Home", "Bedroom", "Cabin", "Loft"], "rooms under their house, the houses as in the card");
-  eq(await inPanel(p, (sr) => sr.querySelector(".ptop h1").innerText), "Smart Heating Control", "the title: the integration");
+  eq(await inPanel(p, (sr) => sr.querySelector(".ptop h1").innerText), "Hush Climate Control", "the title: the integration");
 });
 
 test("a room that is gone (kept in the browser): the first room opens", async (p) => {
-  await p.evaluate(() => localStorage.setItem("shc-panel-room", "gone"));
+  await p.evaluate(() => localStorage.setItem("hcc-panel-room", "gone"));
   await openPanel(p, { rooms: ROOMS });
   ok(await inPanel(p, (sr) => sr.querySelector(".pmain .block.room").innerText.includes("Bedroom")), "first room");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-room"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-room"));
 });
 
 test("phone: a room unknown in the address shows the list", async (p) => {
@@ -266,7 +266,7 @@ test("from wide to narrow (a window made smaller): the open room stays, with Bac
   eq(await inPanel(p, (sr) => sr.querySelector(".ptop h1").innerText), "Living", "its name");
   await p.evaluate(() => { panel.narrow = false; }); await p.waitForTimeout(150);
   ok((await shown(p, ".pmain")) && (await shown(p, ".pside")) && (await shown(p, ".phouse")), "all again");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("updates while the chart window is open: the same window, still modal; the open room kept", async (p) => {
@@ -281,7 +281,7 @@ test("updates while the chart window is open: the same window, still modal; the 
     return { same: d1 === d2, modal: d2.matches(":modal"), room: panel.shadowRoot.querySelector(".pmain .block.room").innerText.includes("Office") };
   }, ROOMS);
   eq(same, { same: true, modal: true, room: true }, "kept");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("dark theme: the panel and its rows follow the theme", async (p) => {
@@ -319,7 +319,7 @@ test("statistics: the house by day, the rooms by their time, the starts asked; w
   eq(await inPanel(p, (sr) => sr.querySelectorAll(".ps-cols").length), 1, "no starts by month (only by day)");
   ok((await extraText(p)).includes("last 12 months"), "months");
   eq((await p.evaluate(() => calls.ws.filter((m) => m.type === "recorder/statistics_during_period").at(-1))).period, "month", "asked by month");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("statistics: the tab is kept in the browser; the rows sorted by time", async (p) => {
@@ -334,7 +334,7 @@ test("statistics: the tab is kept in the browser; the rows sorted by time", asyn
   // level of the room now (a manual temperature has none, and the bar was grey on grey).
   const colors = await inPanel(p, (sr) => [...new Set([...sr.querySelectorAll(".ps-row .ps-fill")].map((f) => f.style.getPropertyValue("--c")))]);
   eq(colors, ["var(--ac-hot)"], "one colour");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("statistics: days without history kept have no bar; statistics that fail say so", async (p) => {
@@ -346,7 +346,7 @@ test("statistics: days without history kept have no bar; statistics that fail sa
   await openPanel(p, { rooms: R4, statsFail: true });
   await p.waitForTimeout(300);
   ok((await extraText(p)).includes("The statistics could not be read"), "failure");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("history: newest first by day; decisions and alerts with start, end and the restart", async (p) => {
@@ -368,8 +368,8 @@ test("history: newest first by day; decisions and alerts with start, end and the
   ok(dev && dev.includes("(45 min)"), "how long: " + dev);
   const out = r.lines.find((l) => l.includes("Whole house"));
   ok(out && out.includes("Home Assistant restarted"), "the restart: " + out);
-  eq(await p.evaluate(() => calls.ws.filter((m) => m.type === "advanced_climate/history").length), 1, "asked once");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  eq(await p.evaluate(() => calls.ws.filter((m) => m.type === "hush_climate/history").length), 1, "asked once");
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("history: only decisions, only alerts, one room (with the alerts of the whole house)", async (p) => {
@@ -386,7 +386,7 @@ test("history: only decisions, only alerts, one room (with the alerts of the who
   const kid = await lines();
   ok(kid.every(([, t]) => t.includes("Kid") || t.includes("Whole house")), "Kid and the whole house: " + JSON.stringify(kid));
   ok(kid.some(([, t]) => t.includes("Whole house")) && !kid.some(([, t]) => t.includes("Bedroom")), "not the alerts of Bedroom");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("history that fails says so; Romanian texts", async (p) => {
@@ -398,7 +398,7 @@ test("history that fails says so; Romanian texts", async (p) => {
   const t = await extraText(p);
   ok(t.includes("Decizii") && t.includes("Toate camerele") && t.includes("Toată casa") && t.includes("Home Assistant a repornit"), t.slice(0, 300));
   eq(await inPanel(p, (sr) => [...sr.querySelectorAll('[data-action="panel-tab"]')].map((b) => b.innerText)), ["Camere", "Program", "Statistici", "Istoric", "Dispozitive"], "tabs");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("phone: the tabs over the list, none over an open room; statistics without sideways scroll", async (p) => {
@@ -411,7 +411,7 @@ test("phone: the tabs over the list, none over an open room; statistics without 
   const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   ok(over <= 0, "no sideways scroll: " + over);
   eq(await inPanel(p, (sr) => getComputedStyle(sr.querySelector(".ps-val")).display), "none", "no values over the bars");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-tab"); localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-tab"); localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 }, { viewport: { width: 390, height: 844 }, touch: true });
 
 test("statistics: a tap on a bar shows its period (the house, the rooms, the starts); again or ✕ the whole range", async (p) => {
@@ -444,7 +444,7 @@ test("statistics: a tap on a bar shows its period (the house, the rooms, the sta
   eq((await look()).detail, null, "another period: the whole range");
   await pick(11); await p.waitForTimeout(150);
   ok(/ – /.test((await look()).detail), "a week from its first to its last day");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("statistics: the outdoor temperature on the line over the periods and in their detail; the temperature and target of each room", async (p) => {
@@ -477,7 +477,7 @@ test("statistics: the outdoor temperature on the line over the periods and in th
   const none = await look();
   eq([none.outs.length, none.title.includes("outdoor")], [0, false], "no outdoor line");
   ok(none.temps.every((t) => t === ""), "no room temperatures: " + none.temps);
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("statistics in °F and in Romanian", async (p) => {
@@ -486,7 +486,7 @@ test("statistics in °F and in Romanian", async (p) => {
   const r = await inPanel(p, (sr) => ({ title: sr.querySelector(".ps-title").innerText, temp: sr.querySelector(".ps-row .ps-temp").innerText }));
   ok(/afară 4\d\.\d° \(33\.8° … 46\.4°\)/.test(r.title), "°F outdoor: " + r.title);
   ok(/^6\d\.\d° \(țintă [67]\d\.\d°\)$/.test(r.temp), "°F room: " + r.temp);
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("schedule tab: today and the next 6 days as the integration runs them; no active profile; an outside schedule; a tap opens the editor", async (p) => {
@@ -507,7 +507,7 @@ test("schedule tab: today and the next 6 days as the integration runs them; no a
     gap: sr.querySelector('.pw-main[data-room="r2"] .pw-gap')?.innerText || null,
     outside: sr.querySelector(".pw-row .pw-ext")?.innerText || null,
     outsideButton: !!sr.querySelector('button.pw-main[data-room="r3"]'),
-    asked: window.calls.ws.filter((c) => c.type === "advanced_climate/week").length,
+    asked: window.calls.ws.filter((c) => c.type === "hush_climate/week").length,
   }));
   const first = await look();
   const weekday = await p.evaluate(() => (new Date().getDay() + 6) % 7);
@@ -525,7 +525,7 @@ test("schedule tab: today and the next 6 days as the integration runs them; no a
   await clickIn(p, 'button.pw-main[data-room="r1"]'); await p.waitForTimeout(150);
   const opened = await inPanel(p, (sr) => ({ tab: panel.getAttribute("tab"), editor: !!sr.querySelector(".pmain .editor") }));
   eq(opened, { tab: "rooms", editor: true }, "the editor of the room");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("schedule tab: a holiday, a profile and a level from the calendar, the vacation", async (p) => {
@@ -562,14 +562,14 @@ test("schedule tab: a holiday, a profile and a level from the calendar, the vaca
   eq(d4.over.map((o) => [o.vac, o.title]), [[true, "Vacation: Away 08:00–00:00"]], "from 08:00 to the end of the day");
   const d5 = await day(5);
   eq(d5.over.map((o) => o.title), ["Vacation: Away 00:00–18:00"], "until the heating starts again before its end");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("schedule tab: the next days that cannot be read say so", async (p) => {
   await openPanel(p, { rooms: [{ id: "r1", name: "Bedroom" }], week: { fail: true } });
   await clickIn(p, '[data-action="panel-tab"][data-option="week"]'); await p.waitForTimeout(200);
   eq(await inPanel(p, (sr) => sr.querySelector(".pw-week p")?.innerText), "The next days could not be read.", "said so");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("history: the alerts on now on top, once each, with their room and since when; counted on the tab", async (p) => {
@@ -602,7 +602,7 @@ test("history: the alerts on now on top, once each, with their room and since wh
     count: !!sr.querySelector(".tabcount"),
   }));
   eq(none, { text: "No alerts now", count: false }, "no alerts");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("the menu button only where Home Assistant shows none: a phone, or the sidebar always hidden", async (p) => {
@@ -622,7 +622,7 @@ test("statistics: the time over a bar as 2h25, the same time as elsewhere", asyn
   await clickIn(p, '[data-action="panel-tab"][data-option="stats"]'); await p.waitForTimeout(150);
   const r = await inPanel(p, (sr) => { const c = sr.querySelector(".ps-cols .ps-col"); return { short: c.querySelector(".ps-val").innerText, title: c.title }; });
   ok(/^\d+h(\d\d)?$/.test(r.short), "over the bar: " + r.short);
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("statistics: the period now has the heating time the card shows (with the minutes since the last full hour)", async (p) => {
@@ -636,7 +636,7 @@ test("statistics: the period now has the heating time the card shows (with the m
   ok(/: 1 h 30 min$/.test(r.last), "today as the card asks for it (the fake answers 1.5 h): " + r.last);
   const asked = await p.evaluate(() => window.calls.ws.filter((c) => c.type === "recorder/statistic_during_period" && c.calendar?.period === "day").map((c) => c.statistic_id));
   ok(asked.includes("sensor.home_heating_runtime") && asked.includes("sensor.bedroom_heating_runtime"), "asked for the house and the rooms: " + asked);
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("devices: every entity of the rooms once, the unavailable first, with the battery of its device and how long ago", async (p) => {
@@ -674,7 +674,7 @@ test("devices: every entity of the rooms once, the unavailable first, with the b
   eq([r.rows[2].value, r.rows[2].battery, r.rows[2].low], ["20.1° → 21.0° heating", "64%", false], "the battery in %");
   ok(r.rows.every((x) => x.ago === "now"), "how long ago: " + r.rows.map((x) => x.ago));
   await clickIn(p, '.pd-row[data-entity="climate.kid_trv"]');
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("schedule tab: the copy button opens the room with the rooms to copy its schedule to", async (p) => {
@@ -687,7 +687,7 @@ test("schedule tab: the copy button opens the room with the rooms to copy its sc
     rooms: [...sr.querySelectorAll(".pmain [data-copyto]")].map((c) => c.dataset.copyto),
   }));
   eq(r, { tab: "rooms", box: true, rooms: ["r1"] }, "the room, its copy box, the other room");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("schedule tab: asked again at once when a schedule changes; the day kept by its date; ticks where the hours fall", async (p) => {
@@ -695,7 +695,7 @@ test("schedule tab: asked again at once when a schedule changes; the day kept by
   await clickIn(p, '[data-action="panel-tab"][data-option="week"]'); await p.waitForTimeout(200);
   await clickIn(p, ".pw-days .seg:nth-child(3)"); await p.waitForTimeout(80);
   const chosen = await inPanel(p, (sr) => sr.querySelector(".pw-days .seg.active").dataset.option);
-  const asked = () => p.evaluate(() => window.calls.ws.filter((c) => c.type === "advanced_climate/week").length);
+  const asked = () => p.evaluate(() => window.calls.ws.filter((c) => c.type === "hush_climate/week").length);
   const before = await asked();
   // The schedule of the room changes (saved from the card, another device or a service).
   await p.evaluate(() => {
@@ -714,7 +714,7 @@ test("schedule tab: asked again at once when a schedule changes; the day kept by
   eq(r.ticks.map((t) => t[0]), ["00:00", "06:00", "12:00", "18:00", "24:00"], "the hours");
   eq(r.ticks[0][1], "0%", "midnight at the start");
   eq(r.ticks[4][1], "100%", "the next midnight at the end");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("schedule tab: a vacation held off by guest mode is told, not drawn; a room whose days failed says so", async (p) => {
@@ -730,7 +730,7 @@ test("schedule tab: a vacation held off by guest mode is told, not drawn; a room
   ok(r.notes.some((n) => /held off while guest mode is on$/.test(n)), "told: " + r.notes);
   eq(r.over, 0, "not drawn");
   eq([r.failed, r.failedButton], ["The next days of this room could not be computed.", false], "the room that failed");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("rooms grouped by floor or by circuit, in the list, the schedule and the devices; kept in the browser", async (p) => {
@@ -743,7 +743,7 @@ test("rooms grouped by floor or by circuit, in the list, the schedule and the de
   const areas = { bed: { area_id: "bed", floor_id: "up" }, kid: { area_id: "kid", floor_id: "up" }, living: { area_id: "living", floor_id: "ground" } };
   const floors = { up: { floor_id: "up", name: "First floor", level: 1 }, ground: { floor_id: "ground", name: "Ground floor", level: 0 } };
   const extra = [["switch.radiators", "on", { friendly_name: "Radiators" }], ["switch.floor", "off", { friendly_name: "Floor heating" }]];
-  await p.evaluate(() => localStorage.removeItem("shc-panel-group"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-group"));
   await openPanel(p, { rooms, areas, floors, extra });
   const list = () => inPanel(p, (sr) => [...sr.querySelectorAll(".pside > *")].map((n) => n.classList.contains("gname") ? `# ${n.innerText.trim()}` : n.__k.replace("row-", "")));
   const opts = await inPanel(p, (sr) => [...sr.querySelectorAll(".pgroup option")].map((o) => o.value));
@@ -754,7 +754,7 @@ test("rooms grouped by floor or by circuit, in the list, the schedule and the de
   eq((await list()).map((x) => x.toUpperCase()), ["# GROUND FLOOR", "R3", "# FIRST FLOOR", "R1", "R2", "# NO FLOOR", "R4"], "by the level of the floors; the rooms on none last");
   await pick("circuit"); await p.waitForTimeout(100);
   eq((await list()).map((x) => x.toUpperCase()), ["# FLOOR HEATING", "R2", "R3", "# RADIATORS", "R1", "# NO CIRCUIT", "R4"], "by circuit");
-  eq(await p.evaluate(() => localStorage.getItem("shc-panel-group")), "circuit", "kept");
+  eq(await p.evaluate(() => localStorage.getItem("hcc-panel-group")), "circuit", "kept");
   await clickIn(p, '[data-action="panel-tab"][data-option="week"]'); await p.waitForTimeout(200);
   eq(await inPanel(p, (sr) => [...sr.querySelectorAll(".pw-group")].map((g) => g.innerText.toUpperCase())), ["FLOOR HEATING", "RADIATORS", "NO CIRCUIT"], "in the schedule");
   await clickIn(p, '[data-action="panel-tab"][data-option="devices"]'); await p.waitForTimeout(150);
@@ -763,7 +763,7 @@ test("rooms grouped by floor or by circuit, in the list, the schedule and the de
   // Rooms without floors or circuits: no choice.
   await openPanel(p, { rooms: [{ id: "r1", name: "Bedroom" }] });
   eq(await inPanel(p, (sr) => !!sr.querySelector(".pgroup")), false, "nothing to group by");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-group"); localStorage.removeItem("shc-panel-tab"); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-group"); localStorage.removeItem("hcc-panel-tab"); });
 });
 
 test("humidity of every room: those at risk of mold first; a tap opens the Details", async (p) => {
@@ -787,7 +787,7 @@ test("humidity of every room: those at risk of mold first; a tap opens the Detai
   await openPanel(p, { rooms: [{ id: "r1", name: "Bedroom" }] });
   await clickIn(p, '[data-action="panel-tab"][data-option="devices"]'); await p.waitForTimeout(150);
   eq(await inPanel(p, (sr) => !!sr.querySelector(".pd-humidity")), false, "no section");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("chart: a history that could not be read is said, and asked for again when the chart opens again or the connection comes back", async (p) => {
@@ -812,7 +812,7 @@ test("chart: a history that could not be read is said, and asked for again when 
   await p.waitForTimeout(300);
   eq(await asked(), first + 2, "asked again when the connection is back");
   await p.keyboard.press("Escape");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-tab"); localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-tab"); localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("statistics: the outdoor mean as a line over the bars of the house, on its own scale", async (p) => {
@@ -840,7 +840,7 @@ test("statistics: the outdoor mean as a line over the bars of the house, on its 
   eq(r.starts, false, "not over the starts");
   await openPanel(p, { rooms: ROOMS, noTempStats: true });
   eq(await inPanel(p, (sr) => [!!sr.querySelector("svg.ps-line"), !!sr.querySelector(".ps-legend")]), [false, false], "no outdoor statistics: no line");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("statistics: the heating by hour of every room, the mean of 7 days or one day", async (p) => {
@@ -868,7 +868,7 @@ test("statistics: the heating by hour of every room, the mean of 7 days or one d
   await clickIn(p, '[data-action="heat-day"]:nth-child(8)'); await p.waitForTimeout(100);
   const today = await look();
   ok(today.active !== "mean" && today.full.some((v) => v === ""), "today: the hours to come empty");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("statistics: a tap on a point of the outdoor line shows its mean, lowest and highest; again hides it", async (p) => {
@@ -883,7 +883,7 @@ test("statistics: a tap on a point of the outdoor line shows its mean, lowest an
   await inPanel(p, (sr) => sr.querySelectorAll("circle.ps-hit")[2].dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true })));
   await p.waitForTimeout(100);
   eq(await tip(), null, "hidden again");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("statistics: a tap on an hour of the heating by hour shows its minutes; ✕ hides them", async (p) => {
@@ -897,7 +897,7 @@ test("statistics: a tap on an hour of the heating by hour shows its minutes; ✕
   eq(await inPanel(p, (sr, c) => sr.querySelector(`button.hm-cell[data-cell="${c}"]`).classList.contains("picked"), cell), true, "marked");
   await clickIn(p, ".hm-detail .ps-unpick"); await p.waitForTimeout(100);
   eq(await detail(), null, "hidden");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 // ---------------------------------------------------------------- the wide layout, the keyboard
@@ -913,7 +913,7 @@ test("wide: the house in a bar (its values and buttons with their names); a phon
   eq(wide.stats, ["Outdoor average", "Heating season", "Heat demand", "Heating time · today"], "the values with their names");
   await openPanel(p, { rooms: ROOMS }, { narrow: true });
   eq(await inPanel(p, (sr) => [!!sr.querySelector(".phouse .pbar"), !!sr.querySelector(".phouse .hactions")]), [false, true], "the phone: as the card");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-room"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-room"));
 });
 
 test("keyboard: the arrows go from room to room and from tab to tab, the focus kept", async (p) => {
@@ -930,7 +930,7 @@ test("keyboard: the arrows go from room to room and from tab to tab, the focus k
   eq(await inPanel(p, (sr) => [sr.host.getAttribute("tab"), sr.activeElement?.dataset.option]), ["week", "week"], "the next tab");
   await p.keyboard.press("ArrowLeft"); await p.keyboard.press("ArrowLeft"); await p.waitForTimeout(150);
   eq(await inPanel(p, (sr) => sr.host.getAttribute("tab")), "devices", "around to the last");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-tab"); localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-tab"); localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("title: the name of the house; with several houses the name of the integration", async (p) => {
@@ -951,7 +951,7 @@ test("the address names the tab: a link opens it, a tab chosen is written in it,
   await clickIn(p, '[data-action="panel-tab"][data-option="devices"]'); await p.waitForTimeout(150);
   await clickIn(p, '[data-action="panel-tab"][data-option="rooms"]'); await p.waitForTimeout(150);
   eq(await p.evaluate(() => location.hash), "#r2", "back on Rooms: the room again");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-tab"); localStorage.removeItem("shc-panel-room"); history.replaceState(null, "", location.pathname); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-tab"); localStorage.removeItem("hcc-panel-room"); history.replaceState(null, "", location.pathname); });
 });
 
 test("stats: how the optimal starts ended, in the range", async (p) => {
@@ -966,7 +966,7 @@ test("stats: how the optimal starts ended, in the range", async (p) => {
 
 // ---------------------------------------------------------------- motion
 test("motion: another room fades in; the bars of the statistics grow once a period is shown", async (p) => {
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-tab"); localStorage.removeItem("shc-panel-room"); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-tab"); localStorage.removeItem("hcc-panel-room"); });
   await openPanel(p, { rooms: R4 });
   eq(await inPanel(p, (sr) => sr.querySelector(".pmain").getAnimations().length), 0, "the first room: no fade");
   await clickIn(p, '.pside .frow[data-key="room-r2"]'); await p.waitForTimeout(30);
@@ -978,12 +978,12 @@ test("motion: another room fades in; the bars of the statistics grow once a peri
   await p.evaluate(() => { panel.hass = makeHass({ rooms: [{ id: "r1", name: "Bedroom", current: 20.6 }, { id: "r2", name: "Kid", preset: "sleep" }, { id: "r3", name: "Living" }] }); });
   await p.waitForTimeout(50);
   eq(await inPanel(p, (sr) => [...sr.querySelectorAll(".ps-bar")].filter((b) => b.getAnimations().length).length), 0, "not again on an update");
-  await p.evaluate(() => { localStorage.removeItem("shc-panel-tab"); localStorage.removeItem("shc-panel-room"); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-panel-tab"); localStorage.removeItem("hcc-panel-room"); });
 });
 
-// ---------------------------------------------------------------- what SHC did, the same cold
-test("statistics: what SHC did, a row per rule over the range or the chosen period; a period against the one before for the same cold", async (p) => {
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+// ---------------------------------------------------------------- what HCC did, the same cold
+test("statistics: what HCC did, a row per rule over the range or the chosen period; a period against the one before for the same cold", async (p) => {
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
   await openPanel(p, { rooms: R4, ruleTimes: true });
   await tab(p, "stats");
   const r = await inPanel(p, (sr) => ({
@@ -1002,15 +1002,15 @@ test("statistics: what SHC did, a row per rule over the range or the chosen peri
   await clickIn(p, ".ps-col"); await p.waitForTimeout(150);
   const picked = await inPanel(p, (sr) => [...sr.querySelectorAll(".ps-rule .ps-h")].map((x) => x.innerText).join("|"));
   ok(picked !== before, `${picked} vs ${before}`);
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
-test("statistics: without the rule sensors, no block of what SHC did", async (p) => {
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+test("statistics: without the rule sensors, no block of what HCC did", async (p) => {
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
   await openPanel(p, { rooms: R4 });
   await tab(p, "stats");
   eq(await inPanel(p, (sr) => sr.querySelectorAll(".ps-rule").length), 0, "none");
-  await p.evaluate(() => localStorage.removeItem("shc-panel-tab"));
+  await p.evaluate(() => localStorage.removeItem("hcc-panel-tab"));
 });
 
 test("display: the house shows only what its options keep, the active mode and a button that is on always", async (p) => {

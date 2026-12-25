@@ -6,7 +6,7 @@
 //   node pictures.js --icons          the names of the icons the pictures use
 //
 // The icons are the Material Design Icons Home Assistant uses: from
-// $SHC_ICONS (a folder of their SVG files, e.g. the one of mkdocs-material:
+// $HCC_ICONS (a folder of their SVG files, e.g. the one of mkdocs-material:
 // material/templates/.icons/material) when given, else from jsDelivr.
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -17,9 +17,9 @@ const args = process.argv.slice(2);
 const listIcons = args.includes("--icons");
 const only = args.find((a) => !a.startsWith("--"));
 const OUT = path.join(REPO, "docs", "images");
-const ICONS = process.env.SHC_ICONS
-  ? Object.fromEntries(fs.readdirSync(process.env.SHC_ICONS).filter((f) => f.endsWith(".svg"))
-    .map((f) => [f.slice(0, -4), /<path[^>]* d="([^"]+)"/.exec(fs.readFileSync(path.join(process.env.SHC_ICONS, f), "utf8"))?.[1]]))
+const ICONS = process.env.HCC_ICONS
+  ? Object.fromEntries(fs.readdirSync(process.env.HCC_ICONS).filter((f) => f.endsWith(".svg"))
+    .map((f) => [f.slice(0, -4), /<path[^>]* d="([^"]+)"/.exec(fs.readFileSync(path.join(process.env.HCC_ICONS, f), "utf8"))?.[1]]))
   : null;
 
 // 18:40 on a Wednesday in January.
@@ -71,14 +71,14 @@ const AREAS = Object.fromEntries([["bath", "first"], ["bed", "first"], ["guest",
 const FLOORS = { ground: { floor_id: "ground", name: "Ground floor", level: 0 }, first: { floor_id: "first", name: "First floor", level: 1 } };
 const HOUSE = { now: NOW, rooms: ROOMS, extra: EXTRA, areas: AREAS, floors: FLOORS, outdoor: 2.8 };
 // The states as Home Assistant shows them (the English names of the integration).
-const EN = JSON.parse(fs.readFileSync(path.join(REPO, "custom_components", "advanced_climate", "translations", "en.json"), "utf8"));
+const EN = JSON.parse(fs.readFileSync(path.join(REPO, "custom_components", "hush_climate", "translations", "en.json"), "utf8"));
 const STATE_NAMES = {};
 for (const platform of Object.values(EN.entity || {})) for (const ent of Object.values(platform)) Object.assign(STATE_NAMES, ent.state || {}, STATE_NAMES);
 
 // The house as the pictures show it: three people, the heating time of the day.
 function dress(hass, names) {
   hass.formatEntityState = (st, value) => { const v = value ?? st.state; return names[v] ?? v; };
-  const pres = Object.values(hass.states).find((s) => s.attributes.advanced_climate_house);
+  const pres = Object.values(hass.states).find((s) => s.attributes.hush_climate_house);
   pres.attributes.persons = { "person.mark": "home", "person.anna": "nearby", "person.leo": "home" };
   // The bathroom has no child lock (its radiator has none).
   delete hass.states["switch.bathroom_child_lock"];
@@ -173,7 +173,7 @@ if (require.main === module) (async () => {
       timezoneId: "Europe/Bucharest", locale: "en-GB", reducedMotion: "reduce" });
     await ctx.clock.setFixedTime(new Date(NOW));
     await ctx.addInitScript(ELEMENTS, ICONS);
-    if (config.group) await ctx.addInitScript((g) => localStorage.setItem("shc-panel-group", g), config.group);
+    if (config.group) await ctx.addInitScript((g) => localStorage.setItem("hcc-panel-group", g), config.group);
     const p = await ctx.newPage();
     await p.goto(srv.url + "/tests/card/page.html" + (config.hash ? `#${config.hash}` : ""));
     await p.evaluate(([vars, dark]) => {
@@ -186,11 +186,11 @@ if (require.main === module) (async () => {
       const host = document.getElementById("host");
       if (what === "panel") {
         host.innerHTML = ""; host.style.maxWidth = "none"; host.style.margin = "0";
-        window.panel = document.createElement("shc-panel");
+        window.panel = document.createElement("hcc-panel");
         panel.narrow = !!config.narrow; panel.hass = hass; host.appendChild(panel);
       } else {
         host.innerHTML = ""; host.style.margin = "20px";
-        window.card = document.createElement("smart-heating-control-card");
+        window.card = document.createElement("hush-climate-card");
         card.setConfig(config); host.appendChild(card); card.hass = hass;
       }
     }, [HOUSE, dress.toString(), what, config, dark, STATE_NAMES]);

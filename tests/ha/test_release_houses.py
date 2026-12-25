@@ -24,9 +24,9 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
-from custom_components.advanced_climate.diagnostics import async_get_config_entry_diagnostics
-from custom_components.advanced_climate.websocket import HISTORY, WEEK, ws_history, ws_week
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
+from custom_components.hush_climate.diagnostics import async_get_config_entry_diagnostics
+from custom_components.hush_climate.websocket import HISTORY, WEEK, ws_history, ws_week
 
 # The temperatures of the presets of the preset thermostats (their own, as a device has them).
 PRESET_TEMPS = {"Comfort": 21.0, "Eco": 18.0, "Away": 15.0, "Boost": 30.0}
@@ -293,7 +293,7 @@ async def test_two_houses_for_three_days(
         {"unit_of_measurement": "°C", "device_class": "temperature"},
     )
     _install(hass)
-    caplog.set_level(logging.WARNING, logger="custom_components.advanced_climate")
+    caplog.set_level(logging.WARNING, logger="custom_components.hush_climate")
     entries = []
     for title, options, rooms in (HOME, CABIN):
         entry = _entry(title, options, rooms)
@@ -401,7 +401,7 @@ async def test_two_houses_for_three_days(
     await _steps(hass, freezer, 6)
     assert living.override.get("source_device") is None
     assert _temp(hass, "climate.living_right") == 22.0
-    caplog.set_level(logging.DEBUG, logger="custom_components.advanced_climate")
+    caplog.set_level(logging.DEBUG, logger="custom_components.hush_climate")
     mark = len(caplog.records)
     _by_hand(hass, "climate.living_right", temperature=20.5)
     await _steps(hass, freezer, 8)
@@ -411,7 +411,7 @@ async def test_two_houses_for_three_days(
         BY_ID["climate.living_right"].received[-3:],
         [r.getMessage() for r in caplog.records[mark:] if "Living" in r.getMessage()][:30],
     )
-    caplog.set_level(logging.WARNING, logger="custom_components.advanced_climate")
+    caplog.set_level(logging.WARNING, logger="custom_components.hush_climate")
     assert hass.states.get("climate.living_left").state == "heat"
     assert _temp(hass, "climate.living_left") == 20.5
 

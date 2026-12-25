@@ -7,7 +7,7 @@ from homeassistant.core import Context, HomeAssistant, ServiceCall
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
-from custom_components.advanced_climate.const import (
+from custom_components.hush_climate.const import (
     CONF_REEVAL_MINUTES,
     HOUSE_DEFAULTS,
     VERIFY_DELAY,

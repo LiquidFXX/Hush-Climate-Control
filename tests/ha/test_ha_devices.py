@@ -19,7 +19,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.advanced_climate.const import DOMAIN, PRESETS, SUBENTRY_ROOM
+from custom_components.hush_climate.const import DOMAIN, PRESETS, SUBENTRY_ROOM
 
 TRV = {
     "hvac_modes": ["heat", "off"],
@@ -1280,7 +1280,7 @@ async def test_whole_house_zone_named_like_the_house_is_renamed(
 # ---------------------------------------------------------------------------
 def _model(**values):
     """A learned model: 2 °C/h of heating, 0.5 °C/h of loss (constant), no inertia."""
-    from custom_components.advanced_climate.learning import ThermalModel
+    from custom_components.hush_climate.learning import ThermalModel
 
     return ThermalModel(
         **{"h": 2.0, "k": 0.5, "tau": 0.0, "constant_loss": True, "learned": True, **values}

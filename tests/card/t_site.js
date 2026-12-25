@@ -31,7 +31,7 @@ test("site demo: a tap changes the house (pause on, then the manual change clear
 
 test("site demo: the panel", async (p) => {
   await open(p, "panel");
-  eq(await p.evaluate(() => demo.tagName), "SHC-PANEL", "panel");
+  eq(await p.evaluate(() => demo.tagName), "HCC-PANEL", "panel");
   const rooms = await p.evaluate(() => demo.shadowRoot.textContent);
   ok(rooms.includes("Kids") && rooms.includes("Office"), "rooms");
 }, { viewport: { width: 1400, height: 900 } });

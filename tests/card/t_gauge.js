@@ -20,9 +20,9 @@ test("arc: only the target across it, in the colour of its level, and the ring o
   ok(await p.evaluate(() => !!card.shadowRoot.querySelector(".hero .gauge .gring")), "the ring of now");
 });
 
-test("theme: a --shc-level-* variable of the theme colours the level", async (p) => {
+test("theme: a --hcc-level-* variable of the theme colours the level", async (p) => {
   await mount(p, {}, { rooms: [{ id: "r1", name: "Bedroom" }] });
-  await p.evaluate(() => { card.style.setProperty("--shc-level-home", "rgb(1, 2, 3)"); card.style.setProperty("--shc-heat-color", "rgb(4, 5, 6)"); });
+  await p.evaluate(() => { card.style.setProperty("--hcc-level-home", "rgb(1, 2, 3)"); card.style.setProperty("--hcc-heat-color", "rgb(4, 5, 6)"); });
   eq((await target(p))[0].shown, "rgb(1, 2, 3)", "home from the theme");
   eq(await p.evaluate(() => getComputedStyle(card.shadowRoot.querySelector("ha-card") || card).getPropertyValue("--ac-hot").trim()), "rgb(4, 5, 6)", "heat from the theme");
 });
@@ -132,7 +132,7 @@ test("motion: the icons of Pause, Guests, Vacation, Next and Automatic move whil
     rooms: [{ id: "r1", name: "Bedroom", override: { until: at }, attrs: { can_advance: false, advance: { until: at, preset: "sleep" } } }],
     extra: [["datetime.home_vacation_start", at], ["switch.bedroom_child_lock", "on"]],
   });
-  eq(await actAnims(p), { pause: "shc-breathe", guests: "shc-bob", vacation: "shc-drift", back: "shc-turn", next: "shc-forward", lock: "none", automatic: "none" }, "moving while on; the lock and Automatic of the house stay still");
+  eq(await actAnims(p), { pause: "hcc-breathe", guests: "hcc-bob", vacation: "hcc-drift", back: "hcc-turn", next: "hcc-forward", lock: "none", automatic: "none" }, "moving while on; the lock and Automatic of the house stay still");
 });
 
 test("motion: the same buttons are still while their state is off", async (p) => {

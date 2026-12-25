@@ -14,7 +14,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.advanced_climate.const import DOMAIN
+from custom_components.hush_climate.const import DOMAIN
 from tests.ha.test_ha_setup import _setup, _tick
 
 KM = {"unit_of_measurement": "km"}

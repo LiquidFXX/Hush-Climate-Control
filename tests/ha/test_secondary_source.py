@@ -16,7 +16,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import async_mock_service
 
-from custom_components.advanced_climate.const import SUBENTRY_ROOM
+from custom_components.hush_climate.const import SUBENTRY_ROOM
 from tests.ha.test_ha_config_flow import _house_with_rooms, _keys
 from tests.ha.test_ha_devices import _house, _room, _tick, _unload
 

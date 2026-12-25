@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, time
 
 from homeassistant.core import HomeAssistant, State
 
-from custom_components.advanced_climate import util
+from custom_components.hush_climate import util
 
 
 def test_numbers() -> None:

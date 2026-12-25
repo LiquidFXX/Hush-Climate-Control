@@ -25,7 +25,7 @@ async function check(browser, srv, scene, v) {
   });
   await ctx.clock.setFixedTime(new Date(NOW));
   await ctx.addInitScript(STUBS);
-  if (v.tab) await ctx.addInitScript((t) => localStorage.setItem("shc-panel-tab", t), v.tab);
+  if (v.tab) await ctx.addInitScript((t) => localStorage.setItem("hcc-panel-tab", t), v.tab);
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push("page error: " + e.message));

@@ -1,5 +1,5 @@
 {
-  "name": "smart-heating-control-card-tests",
+  "name": "hush-climate-card-tests",
   "private": true,
   "description": "Tests of the Lovelace card in Chromium (see run.js).",
   "scripts": {

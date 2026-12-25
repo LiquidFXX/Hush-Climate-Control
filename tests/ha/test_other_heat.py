@@ -18,7 +18,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
 from tests.ha.test_ha_config_flow import _house_with_rooms, _until
 from tests.ha.test_ha_devices import _room, _tick, _unload
 

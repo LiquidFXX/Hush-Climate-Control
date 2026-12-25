@@ -96,7 +96,7 @@ async def test_heating_off_and_on_by_the_weather_is_told(
 
 
 async def test_text_of_the_weather_messages() -> None:
-    from custom_components.advanced_climate.alerts import alert_text
+    from custom_components.hush_climate.alerts import alert_text
 
     text = alert_text("ro", "weather_off_forecast", {"temp": "19.0 °C", "hours": "3"}, "x")
     assert (

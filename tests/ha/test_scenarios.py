@@ -10,7 +10,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM, SUBENTRY_SCENARIO
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM, SUBENTRY_SCENARIO
 from tests.ha.test_ha_setup import _tick
 
 SCHEDULE = (

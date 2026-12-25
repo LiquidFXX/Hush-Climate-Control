@@ -1,0 +1,29 @@
+{
+  "domain": "hush_climate",
+  "name": "Hush Climate Control",
+  "after_dependencies": [
+    "calendar",
+    "frontend",
+    "generic_thermostat",
+    "http",
+    "lovelace",
+    "proximity",
+    "schedule",
+    "weather",
+    "websocket_api",
+    "workday"
+  ],
+  "categories": [
+    "climate.thermostats_heating"
+  ],
+  "codeowners": [
+    "@LiquidFXX"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/LiquidFXX/Hush-Climate-Control",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/LiquidFXX/Hush-Climate-Control/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

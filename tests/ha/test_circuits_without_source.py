@@ -1,6 +1,6 @@
 """Heating circuits without a heat source: zone valves wired to the boiler.
 
-The valves start the boiler themselves when they open (MaffSmith, #10): SHC
+The valves start the boiler themselves when they open (MaffSmith, #10): HCC
 opens the valve of a circuit while a room of it asks for heat and closes it as
 soon as none does. There is no boiler to wait for, so nothing waits for it.
 """

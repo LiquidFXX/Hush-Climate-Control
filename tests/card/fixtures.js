@@ -1,4 +1,4 @@
-// Fake Home Assistant for the Smart Heating Control card (shapes from sensor.py).
+// Fake Home Assistant for the Hush Climate Control card (shapes from sensor.py).
 (function () {
   const HOUR = 3600e3;
   const iso = (t) => new Date(t).toISOString();
@@ -26,7 +26,7 @@
     const st = (id, state, attributes = {}) => {
       states[id] = { entity_id: id, state: String(state), attributes, last_updated: iso(now) + (o.tick || 0), last_changed: iso(now), context: {} };
     };
-    st(he.presence, o.presence || "home", { advanced_climate_house: true, entry_id: entry, house_name: house, house_entities: he,
+    st(he.presence, o.presence || "home", { hush_climate_house: true, entry_id: entry, house_name: house, house_entities: he,
       temperature_unit: unit, persons: { "person.andrei": "home" }, arriving: false, guest_mode: false, vacation_active: false, ...(o.display ? { display: o.display } : {}) });
     st(he.mode, o.mode || "auto", { options: ["auto", "away", "vacation", "off", "summer"] });
     if (o.scenarios) st(he.scenario, o.scenario || "unknown", { options: o.scenarios });
@@ -103,7 +103,7 @@
         window.calls.ws.push(msg);
         if (o.historyFails) throw new Error("history down");
         if (msg.type === "recorder/statistic_during_period") return { change: 1.5 };
-        if (msg.type === "advanced_climate/week") {
+        if (msg.type === "hush_climate/week") {
           // Today and the next 6 days in the time zone of the house, as the integration computes them.
           const wk = o.week || {};
           if (wk.fail) throw new Error("week down");
@@ -160,7 +160,7 @@
           });
           return out;
         }
-        if (msg.type === "advanced_climate/history") {
+        if (msg.type === "hush_climate/history") {
           if (o.historyLogFails) throw new Error("history log down");
           // Each room: three decisions; the house: an alert that ended and one that still applies.
           const at = (h) => iso(now - h * HOUR);
@@ -194,7 +194,7 @@
           // o.historyWave {mid, amp, minutes}: the room going up and down around mid (a hysteresis).
           const wave = o.historyWave;
           if (id.endsWith("_room_temperature")) out[id] = pts((t) => ({ s: String(T(wave ? wave.mid + wave.amp * Math.sin((t / 60e3 / wave.minutes) * 2 * Math.PI) : o.historyTemp ?? 19.5 + 1.5 * Math.sin(t / HOUR / 24 * 2 * Math.PI))), lu: t / 1000 }));
-          // o.historyTargetOff [fromHoursAgo, toHoursAgo]: no target in between (the room turned off by SHC).
+          // o.historyTargetOff [fromHoursAgo, toHoursAgo]: no target in between (the room turned off by HCC).
           else if (id.endsWith("_target_temperature")) {
             const off = o.historyTargetOff;
             out[id] = [{ s: String(T(21)), a: { preset: "home" }, lu: s / 1000 }];

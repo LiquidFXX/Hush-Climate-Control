@@ -78,7 +78,7 @@ async def test_profile_select_options_follow_the_schedule(
     entry = await _setup(hass, freezer)
     await _tick(hass, freezer, 15)
     await hass.services.async_call(
-        "advanced_climate",
+        "hush_climate",
         "set_schedule",
         {
             "room": "Bedroom",

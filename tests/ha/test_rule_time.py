@@ -8,7 +8,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.advanced_climate.const import DOMAIN
+from custom_components.hush_climate.const import DOMAIN
 from tests.ha.test_ha_devices import _relay_house, _tick, _unload
 
 

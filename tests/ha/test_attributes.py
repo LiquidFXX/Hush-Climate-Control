@@ -10,10 +10,10 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.advanced_climate.diagnostics import (
+from custom_components.hush_climate.diagnostics import (
     async_get_config_entry_diagnostics,
 )
-from custom_components.advanced_climate.learning import LEARNED_WINDOWS, WINDOW_MINUTES
+from custom_components.hush_climate.learning import LEARNED_WINDOWS, WINDOW_MINUTES
 from tests.ha.test_ha_setup import _learned_cast_iron, _setup, _tick
 
 FAHRENHEIT = {"temperature_unit": "°F"}
@@ -86,7 +86,7 @@ async def test_heating_rate_with_the_outdoor_loss_in_fahrenheit(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     """°F: the rates in °F per hour, the estimates at round °F outdoor temperatures."""
-    from custom_components.advanced_climate.learning import ThermalModel
+    from custom_components.hush_climate.learning import ThermalModel
 
     entry, room, entities = await _room(hass, freezer, FAHRENHEIT)
     room.learner = learner = _learned_cast_iron()
@@ -112,7 +112,7 @@ async def test_minutes_per_degree_at_round_celsius_outdoor_temperatures(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     """°C: the estimates at −10, 0, 10 and 20 °C outdoors; none before it is learned."""
-    from custom_components.advanced_climate.learning import ThermalModel
+    from custom_components.hush_climate.learning import ThermalModel
 
     entry, room, entities = await _room(hass, freezer)
     sensor = _entity(hass, entities["heating_rate"])

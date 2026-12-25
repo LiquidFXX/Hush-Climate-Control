@@ -39,15 +39,15 @@ const openMany = (p, list, narrow, tab) =>
       for (const h of all.slice(1)) Object.assign(a.states, h.states);
       const one = a.callWS;
       a.callWS = async (msg) => {
-        if (msg.type === "advanced_climate/week" || msg.type === "advanced_climate/history") {
+        if (msg.type === "hush_climate/week" || msg.type === "hush_climate/history") {
           const res = await Promise.all(all.map((h, i) => (i ? h.callWS(msg) : one(msg))));
           return { houses: res.flatMap((r) => r.houses) };
         }
         return one(msg);
       };
-      if (tab) localStorage.setItem("shc-panel-tab", tab);
+      if (tab) localStorage.setItem("hcc-panel-tab", tab);
       const host = document.getElementById("host"); host.innerHTML = ""; host.style.maxWidth = "none";
-      window.panel = document.createElement("shc-panel"); panel.narrow = narrow; panel.hass = a; host.appendChild(panel);
+      window.panel = document.createElement("hcc-panel"); panel.narrow = narrow; panel.hass = a; host.appendChild(panel);
       await sleep(400);
     },
     [list, !!narrow, tab || "rooms"]
@@ -56,10 +56,10 @@ const openMany = (p, list, narrow, tab) =>
 const openBig = (p, narrow, tab, group) =>
   p.evaluate(
     async ([o, narrow, tab, group]) => {
-      localStorage.setItem("shc-panel-tab", tab);
-      localStorage.setItem("shc-panel-group", group || "none");
+      localStorage.setItem("hcc-panel-tab", tab);
+      localStorage.setItem("hcc-panel-group", group || "none");
       const host = document.getElementById("host"); host.innerHTML = ""; host.style.maxWidth = "none";
-      window.panel = document.createElement("shc-panel"); panel.narrow = narrow;
+      window.panel = document.createElement("hcc-panel"); panel.narrow = narrow;
       const t0 = performance.now();
       panel.hass = makeHass(o); host.appendChild(panel);
       const drawn = performance.now() - t0;
@@ -70,7 +70,7 @@ const openBig = (p, narrow, tab, group) =>
   );
 
 const inPanel = (p, fn, arg) => p.evaluate(([f, a]) => new Function("sr", "a", `return (${f})(sr, a)`)(panel.shadowRoot, a), [fn.toString(), arg]);
-const clean = (p) => p.evaluate(() => ["shc-panel-tab", "shc-panel-group", "shc-panel-room"].forEach((k) => localStorage.removeItem(k)));
+const clean = (p) => p.evaluate(() => ["hcc-panel-tab", "hcc-panel-group", "hcc-panel-room"].forEach((k) => localStorage.removeItem(k)));
 // Wider than the screen: the page scrolls sideways (a phone must never).
 const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 // The time a change of the states takes to draw the tab again (median of 5).

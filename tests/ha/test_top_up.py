@@ -187,7 +187,7 @@ async def test_a_manual_change_is_not_topped_up(
     entry, trvs = await _setup(hass, freezer)
     office = _room(entry, "Office")
     await hass.services.async_call(
-        "advanced_climate",
+        "hush_climate",
         "set_override",
         {"room": office.id, "temperature": 21.0, "duration_hours": 1},
         blocking=True,

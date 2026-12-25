@@ -7,7 +7,7 @@ import unittest
 from datetime import UTC, datetime, time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "advanced_climate"
+ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "hush_climate"
 
 
 def _load_alerts():

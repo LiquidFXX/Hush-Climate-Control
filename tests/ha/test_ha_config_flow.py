@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
 
 
 def _keys(result) -> set[str]:
@@ -1101,7 +1101,7 @@ async def test_options_alerts_recipient_capital_letter(hass: HomeAssistant) -> N
         result["flow_id"], {"notify_critical": ["Notify.Me_gmail_com: Ana@Example.com"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    from custom_components.advanced_climate.alerts import split_recipient, targets
+    from custom_components.hush_climate.alerts import split_recipient, targets
 
     assert split_recipient(targets(entry.options["notify_critical"])[0]) == (
         "notify.me_gmail_com",

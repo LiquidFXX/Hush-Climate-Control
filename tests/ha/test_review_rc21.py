@@ -470,7 +470,7 @@ async def test_the_time_of_the_heat_source_saved_before_is_read(
     is now saved for each source."""
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-    from custom_components.advanced_climate.const import DOMAIN
+    from custom_components.hush_climate.const import DOMAIN
 
     entry_id = "house_saved_before"
     hass_storage[f"{DOMAIN}.{entry_id}"] = {
@@ -698,7 +698,7 @@ async def test_a_trv_left_in_auto_stays_so_after_a_restart(
     a TRV602Z, a moment of its valve fully open)."""
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-    from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
+    from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
 
     async_mock_service(hass, "climate", "set_temperature")
     modes = async_mock_service(hass, "climate", "set_hvac_mode")

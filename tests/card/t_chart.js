@@ -58,7 +58,7 @@ test("zoom buttons: 1h, 6h, +, −, ⤢", async (p) => {
   eq(await p.evaluate(() => !!card.shadowRoot.querySelector('[data-zoom="reset"]')), false, "reset hidden on default view");
 });
 
-test("#102: while the room had no target (turned off by SHC) the target line leaves a gap", async (p) => {
+test("#102: while the room had no target (turned off by HCC) the target line leaves a gap", async (p) => {
   await mount(p, {}, { rooms: R1, historyTargetOff: [5, 3] }); await openChart(p);
   const r = await p.evaluate(() => {
     const H = 3600e3, now = Date.now();
@@ -295,7 +295,7 @@ test("prediction: heat that fades slower keeps the room warm longer after the he
 });
 
 test("legend hides and shows a series, remembered", async (p) => {
-  await p.evaluate(() => { try { localStorage.removeItem("shc-hidden-series"); } catch (e) {} });
+  await p.evaluate(() => { try { localStorage.removeItem("hcc-hidden-series"); } catch (e) {} });
   await p.evaluate(([c, h]) => mount(c, h), [{}, { rooms: [{ id: "r1", name: "Bedroom" }] }]); await p.waitForTimeout(250);
   await p.evaluate(() => card.shadowRoot.querySelector('[data-key="chart-r1"]').click()); await p.waitForTimeout(400);
   const n = (sel) => p.evaluate((s) => card.shadowRoot.querySelectorAll(s).length, sel);
@@ -305,10 +305,10 @@ test("legend hides and shows a series, remembered", async (p) => {
   ok(await p.evaluate(() => card.shadowRoot.querySelector('[data-series="temp"]').classList.contains("off")), "legend off");
   await p.evaluate(() => card.shadowRoot.querySelector('[data-action="series"][data-series="out"]').click()); await p.waitForTimeout(150);
   eq(await n(".oline"), 0, "outdoor hidden");
-  eq(await p.evaluate(() => JSON.parse(localStorage.getItem("shc-hidden-series")).sort()), ["out", "temp"], "kept");
+  eq(await p.evaluate(() => JSON.parse(localStorage.getItem("hcc-hidden-series")).sort()), ["out", "temp"], "kept");
   await p.evaluate(() => card.shadowRoot.querySelector('[data-action="series"][data-series="temp"]').click()); await p.waitForTimeout(150);
   eq(await n(".templine"), 1, "shown again");
-  await p.evaluate(() => { localStorage.removeItem("shc-hidden-series"); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-hidden-series"); });
 });
 
 test("expected sun: a faint area in the outdoor band, only with a learned gain", async (p) => {
@@ -388,7 +388,7 @@ const ENERGY = { price: { entity: "sensor.price", high: 0.8, low: 0.3 }, pv: { e
 const ENERGY_STATES = [["sensor.price", "0.2", { unit_of_measurement: "€/kWh" }], ["sensor.pv_export", "200", { unit_of_measurement: "W" }]];
 
 test("energy: the high and low price and the PV surplus in a lane at the top, from the sensor history", async (p) => {
-  await p.evaluate(() => { try { localStorage.removeItem("shc-hidden-series"); } catch (e) {} });
+  await p.evaluate(() => { try { localStorage.removeItem("hcc-hidden-series"); } catch (e) {} });
   await mount(p, {}, { rooms: [{ id: "r1", name: "Bedroom" }], energy: ENERGY, extra: ENERGY_STATES }); await openChart(p);
   const r = await p.evaluate(() => {
     const q = (s) => card.shadowRoot.querySelectorAll(s).length;
@@ -409,7 +409,7 @@ test("energy: the high and low price and the PV surplus in a lane at the top, fr
   await p.evaluate(() => card.shadowRoot.querySelector('[data-action="series"][data-series="energy"]').click()); await p.waitForTimeout(150);
   eq(await p.evaluate(() => card.shadowRoot.querySelectorAll(".elane, .ebar").length), 0, "hidden");
   await p.evaluate(() => card.shadowRoot.querySelector('[data-action="series"][data-series="energy"]').click()); await p.waitForTimeout(150);
-  await p.evaluate(() => { localStorage.removeItem("shc-hidden-series"); });
+  await p.evaluate(() => { localStorage.removeItem("hcc-hidden-series"); });
 });
 
 test("energy: the tooltip gives the price and the surplus with their units, nothing ahead", async (p) => {

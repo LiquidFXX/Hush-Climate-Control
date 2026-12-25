@@ -11,7 +11,7 @@ from homeassistant.core import Context, HomeAssistant
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_mock_service
 
-from custom_components.advanced_climate.learning import ThermalLearner
+from custom_components.hush_climate.learning import ThermalLearner
 from tests.ha.test_ha_devices import _house, _room, _tick, _unload
 
 TRV = {
@@ -146,7 +146,7 @@ async def test_a_manual_change_ends_it(hass: HomeAssistant, freezer: FrozenDateT
     bedroom = _room(entry, "Bedroom")
     assert bedroom.kept_open
     await hass.services.async_call(
-        "advanced_climate",
+        "hush_climate",
         "set_override",
         {"room": bedroom.id, "temperature": 19.0, "duration_hours": 1},
         blocking=True,

@@ -35,7 +35,7 @@ test("quick set: a level for 2 hours calls set_override", async (p) => {
   await p.evaluate(() => { const h = card.shadowRoot.querySelector('input[data-quick="hours"][data-room="r1"]'); if (h) { h.value = "2"; h.dispatchEvent(new Event("change", { bubbles: true })); } });
   await click(p, '[data-action="quick-preset"][data-preset="eco"]'); await p.waitForTimeout(100);
   const s = (await services(p)).at(-1);
-  ok(s && s.domain === "advanced_climate" && s.service === "set_override" && s.data.preset === "eco" && s.data.room === "r1", JSON.stringify(s));
+  ok(s && s.domain === "hush_climate" && s.service === "set_override" && s.data.preset === "eco" && s.data.room === "r1", JSON.stringify(s));
 });
 
 test("a failing service does not break the card (Home Assistant shows its own error)", async (p) => {
@@ -254,14 +254,14 @@ const note = (p) => p.evaluate(() => card.shadowRoot.querySelector(".qnote")?.te
 test("set for a while: only the hours keep the level of the manual change", async (p) => {
   await mount(p, {}, { rooms: [{ ...R[0], state: "manual_override", override: { origin: "card", until: null, preset: "comfort", temperature: 22 } }] });
   await quickSet(p, "", "2");
-  eq(await services(p), [{ domain: "advanced_climate", service: "set_override", data: { room: "r1", preset: "comfort", duration_hours: 2 } }], "call");
+  eq(await services(p), [{ domain: "hush_climate", service: "set_override", data: { room: "r1", preset: "comfort", duration_hours: 2 } }], "call");
   eq(await note(p), null, "no note");
 });
 
 test("set for a while: only the hours keep the temperature of a manual change without a level", async (p) => {
   await mount(p, {}, { rooms: [{ ...R[0], state: "manual_override", override: { origin: "device", until: null, preset: null, temperature: 23.5 } }] });
   await quickSet(p, "", "1.5");
-  eq(await services(p), [{ domain: "advanced_climate", service: "set_override", data: { room: "r1", temperature: 23.5, duration_hours: 1.5 } }], "call");
+  eq(await services(p), [{ domain: "hush_climate", service: "set_override", data: { room: "r1", temperature: 23.5, duration_hours: 1.5 } }], "call");
 });
 
 test("set for a while: only the hours without a manual change say so instead of doing nothing", async (p) => {
@@ -282,7 +282,7 @@ test("set for a while: nothing typed asks for a temperature", async (p) => {
 test("set for a while: a temperature with hours is sent as before", async (p) => {
   await mount(p, {}, { rooms: R });
   await quickSet(p, "22.5", "3");
-  eq(await services(p), [{ domain: "advanced_climate", service: "set_override", data: { room: "r1", temperature: 22.5, duration_hours: 3 } }], "call");
+  eq(await services(p), [{ domain: "hush_climate", service: "set_override", data: { room: "r1", temperature: 22.5, duration_hours: 3 } }], "call");
 });
 
 test("alerts: a silent sensor says whether it is left out or still controls the room", async (p) => {

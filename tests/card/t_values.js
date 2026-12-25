@@ -95,7 +95,7 @@ test("room buttons: back to automatic, a temperature for a while, the child lock
   const until = new Date(Date.now() + 2 * H).toISOString();
   await mount(p, {}, { rooms: [{ ...R[0], override: { temperature: 23, until, origin: "card", preset: null, applied: true } }] });
   await click(p, '[data-action="clear"][data-room="r1"]'); await p.waitForTimeout(50);
-  eq(await last(p), { domain: "advanced_climate", service: "clear_override", data: { room: "r1" } }, "automatic");
+  eq(await last(p), { domain: "hush_climate", service: "clear_override", data: { room: "r1" } }, "automatic");
   await click(p, '[data-key="quick-r1"]'); await p.waitForTimeout(100);
   await p.evaluate(() => {
     const set = (q, v) => { const i = card.shadowRoot.querySelector(q); i.value = v; i.dispatchEvent(new Event("change", { bubbles: true })); };
@@ -103,7 +103,7 @@ test("room buttons: back to automatic, a temperature for a while, the child lock
     set('input[data-quick="hours"][data-room="r1"]', "1.5");
   });
   await click(p, '[data-action="quick-temp"][data-room="r1"]'); await p.waitForTimeout(50);
-  eq(await last(p), { domain: "advanced_climate", service: "set_override", data: { room: "r1", temperature: 22.5, duration_hours: 1.5 } }, "temperature");
+  eq(await last(p), { domain: "hush_climate", service: "set_override", data: { room: "r1", temperature: 22.5, duration_hours: 1.5 } }, "temperature");
   await click(p, '[data-action="toggle"][data-entity="switch.bedroom_child_lock"]'); await p.waitForTimeout(50);
   eq(await last(p), { domain: "switch", service: "toggle", data: { entity_id: "switch.bedroom_child_lock" } }, "lock");
 });

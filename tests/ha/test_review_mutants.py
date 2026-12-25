@@ -96,7 +96,7 @@ async def test_commanded_by_temperature_a_preset_of_the_device_is_not_left(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     """With the Temperature command, a device on its away preset is not taken off
-    it by SHC (only the Preset command uses the presets of the levels)."""
+    it by HCC (only the Preset command uses the presets of the levels)."""
     calls = _responding(hass, keeps_preset_with_temperature=True)
     _device(hass, preset_modes=["none", "away"], preset_mode="away")
     room = {"source": "climate", "climates": [E], "command_mode": "temperature"}
@@ -213,7 +213,7 @@ async def test_the_brake_tells_how_many_commands_it_counted(
 ) -> None:
     """The alert of the brake gives the number of commands in the window (the
     one that tripped it not counted), the window and the pause in minutes."""
-    from custom_components.advanced_climate import room_devices
+    from custom_components.hush_climate import room_devices
 
     _responding(hass)
     _device(hass)

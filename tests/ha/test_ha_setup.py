@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.advanced_climate.const import DOMAIN, SUBENTRY_ROOM
+from custom_components.hush_climate.const import DOMAIN, SUBENTRY_ROOM
 
 
 async def _setup(
@@ -379,8 +379,8 @@ async def test_set_schedule_service(hass: HomeAssistant, freezer: FrozenDateTime
 
 async def test_card_resource(hass: HomeAssistant) -> None:
     """The card is added to (and kept up to date in) the dashboard resources."""
-    from custom_components.advanced_climate.const import CARD_URL
-    from custom_components.advanced_climate.frontend import (
+    from custom_components.hush_climate.const import CARD_URL
+    from custom_components.hush_climate.frontend import (
         async_ensure_lovelace_resource,
         async_remove_lovelace_resource,
         lovelace_resources,
@@ -405,12 +405,12 @@ async def test_card_resource_back_with_a_new_house_after_the_last_one_deleted(
     """The last house deleted takes the card off the resources; a new house puts it back (#25).
 
     Before, the card was taken off and not put back until Home Assistant restarted:
-    "Custom element doesn't exist: smart-heating-control-card".
+    "Custom element doesn't exist: hush-climate-card".
     """
     from unittest.mock import AsyncMock, MagicMock
 
-    from custom_components.advanced_climate import frontend
-    from custom_components.advanced_climate.const import CARD_URL
+    from custom_components.hush_climate import frontend
+    from custom_components.hush_climate.const import CARD_URL
 
     assert await async_setup_component(hass, "lovelace", {})
     resources = frontend.lovelace_resources(hass)
@@ -436,8 +436,8 @@ async def test_card_modules_served_under_the_version(hass: HomeAssistant) -> Non
     import json
     from unittest.mock import AsyncMock, MagicMock
 
-    from custom_components.advanced_climate import frontend
-    from custom_components.advanced_climate.const import CARD_URL
+    from custom_components.hush_climate import frontend
+    from custom_components.hush_climate.const import CARD_URL
 
     version = json.loads(frontend.MANIFEST.read_text())["version"]
     hass.http = MagicMock()
@@ -447,10 +447,10 @@ async def test_card_modules_served_under_the_version(hass: HomeAssistant) -> Non
     served = {p.url_path: (p.path, p.cache_headers) for p in paths}
     assert served == {
         CARD_URL: (str(frontend.CARD_FILE), False),
-        f"/{DOMAIN}/{version}/shc": (str(frontend.CARD_MODULES), True),
+        f"/{DOMAIN}/{version}/hcc": (str(frontend.CARD_MODULES), True),
     }
     # The card file imports from that folder.
-    assert f'"/{DOMAIN}/{version}/shc/card.js"' in frontend.CARD_FILE.read_text()
+    assert f'"/{DOMAIN}/{version}/hcc/card.js"' in frontend.CARD_FILE.read_text()
     assert (frontend.CARD_MODULES / "card.js").is_file()
     hass.data.pop(f"{DOMAIN}_card_registered")
 
@@ -458,12 +458,12 @@ async def test_card_modules_served_under_the_version(hass: HomeAssistant) -> Non
 async def test_panel_in_the_sidebar_until_the_last_house_is_deleted(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
-    """The SHC panel is in the sidebar for every user, from the folder of the version."""
+    """The HCC panel is in the sidebar for every user, from the folder of the version."""
     import json
     from unittest.mock import patch
 
-    from custom_components.advanced_climate import frontend as shc_frontend
-    from custom_components.advanced_climate.const import PANEL_URL
+    from custom_components.hush_climate import frontend as hcc_frontend
+    from custom_components.hush_climate.const import PANEL_URL
 
     panels: dict = {}
 
@@ -474,20 +474,20 @@ async def test_panel_in_the_sidebar_until_the_last_house_is_deleted(
     def remove(hass: HomeAssistant, path: str, **_kwargs: object) -> None:
         hass.data["frontend_panels"].pop(path)
 
-    version = json.loads(shc_frontend.MANIFEST.read_text())["version"]
+    version = json.loads(hcc_frontend.MANIFEST.read_text())["version"]
     with (
         patch("homeassistant.components.frontend.async_register_built_in_panel", register),
         patch("homeassistant.components.frontend.async_remove_panel", remove),
     ):
         entry = await _setup(hass, freezer)
         assert panels["frontend_url_path"] == PANEL_URL
-        assert panels["sidebar_title"] == "SHC"
+        assert panels["sidebar_title"] == "HCC"
         assert panels["sidebar_icon"] == "mdi:radiator"
         assert panels["require_admin"] is False
         custom = panels["config"]["_panel_custom"]
-        assert custom["name"] == "shc-panel"
-        assert custom["module_url"] == f"/{DOMAIN}/{version}/shc/panel.js"
-        assert (shc_frontend.CARD_MODULES / "panel.js").is_file()
+        assert custom["name"] == "hcc-panel"
+        assert custom["module_url"] == f"/{DOMAIN}/{version}/hcc/panel.js"
+        assert (hcc_frontend.CARD_MODULES / "panel.js").is_file()
         assert await hass.config_entries.async_remove(entry.entry_id)
         await hass.async_block_till_done()
         assert PANEL_URL not in hass.data["frontend_panels"]
@@ -518,7 +518,7 @@ async def test_history_of_the_decisions_and_alerts(
 
     # The command, registered and answered (called directly: the frozen clock
     # would make the login of a websocket client fail).
-    from custom_components.advanced_climate.websocket import HISTORY, ws_history
+    from custom_components.hush_climate.websocket import HISTORY, ws_history
 
     assert HISTORY in hass.data["websocket_api"]
     sent: dict = {}
@@ -574,7 +574,7 @@ async def test_panel_commands_with_two_houses(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     """Two houses, each with a Bedroom: the week and the history give each house its own rooms."""
-    from custom_components.advanced_climate.websocket import HISTORY, WEEK, ws_history, ws_week
+    from custom_components.hush_climate.websocket import HISTORY, WEEK, ws_history, ws_week
 
     first = await _setup(hass, freezer)
     hass.states.async_set(
@@ -640,7 +640,7 @@ async def test_week_of_the_schedule_with_holidays_calendar_and_vacation(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     """The panel reads the next 7 days as the rooms will run them."""
-    from custom_components.advanced_climate.websocket import WEEK, ws_week
+    from custom_components.hush_climate.websocket import WEEK, ws_week
 
     entry = await _setup(hass, freezer)
     house = entry.runtime_data
@@ -713,8 +713,8 @@ async def test_week_of_the_schedule_with_holidays_calendar_and_vacation(
 
 async def test_card_resource_moved_after_the_rename(hass: HomeAssistant) -> None:
     """The resource of the card before the rename is moved to the new URL."""
-    from custom_components.advanced_climate.const import CARD_URL, LEGACY_CARD_URL
-    from custom_components.advanced_climate.frontend import (
+    from custom_components.hush_climate.const import CARD_URL, LEGACY_CARD_URL
+    from custom_components.hush_climate.frontend import (
         async_ensure_lovelace_resource,
         async_remove_lovelace_resource,
         lovelace_resources,
@@ -2990,7 +2990,7 @@ async def test_diagnostics_show_the_thermal_model(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     """The diagnostics show the learned thermal model and every inertia candidate."""
-    from custom_components.advanced_climate.diagnostics import (
+    from custom_components.hush_climate.diagnostics import (
         async_get_config_entry_diagnostics,
     )
 
@@ -3125,7 +3125,7 @@ async def test_alerts_by_category(hass: HomeAssistant, freezer: FrozenDateTimeFa
     ]
     assert phone[0].data["title"] == "Home"
     # The phone gets a tag, so the end of the alert replaces it.
-    assert phone[0].data["data"] == {"tag": "advanced_climate_dev", "group": "advanced_climate"}
+    assert phone[0].data["data"] == {"tag": "hush_climate_dev", "group": "hush_climate"}
     assert "data" not in email[0].data
     assert await hass.config_entries.async_unload(entry.entry_id)
 
@@ -3156,7 +3156,7 @@ async def test_alerts_resolved(hass: HomeAssistant, freezer: FrozenDateTimeFacto
         "Bedroom: No active schedule profile: Saturday 2026-10-17; the room keeps its frost protection on those days.",
         "Bedroom: The window is closed again.",
     ]
-    assert phone[2].data["data"]["tag"] == "advanced_climate_win"
+    assert phone[2].data["data"]["tag"] == "hush_climate_win"
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
@@ -3233,9 +3233,9 @@ async def test_alerts_without_recipients(
     from homeassistant.components import persistent_notification
 
     shown = persistent_notification._async_get_or_create_notifications(hass)
-    assert list(shown) == ["advanced_climate_win"]
+    assert list(shown) == ["hush_climate_win"]
     assert (
-        shown["advanced_climate_win"]["message"]
+        shown["hush_climate_win"]["message"]
         == "Bedroom: A window has been open for more than 30 min."
     )
     house.clear_alert("win")
@@ -3349,7 +3349,7 @@ async def test_house_events_are_told(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Season, guests that end by themselves, a planned vacation and its preheating."""
-    from custom_components.advanced_climate.house import House
+    from custom_components.hush_climate.house import House
 
     season = {"on": True}
     monkeypatch.setattr(House, "season_active", property(lambda self: season["on"]))
@@ -3795,7 +3795,7 @@ async def test_optimal_start_when_the_target_cannot_be_reached(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     """A heating too weak for the next level: the optimal start begins as early as it may."""
-    from custom_components.advanced_climate.learning import ThermalModel
+    from custom_components.hush_climate.learning import ThermalModel
 
     entry = await _setup(
         hass,
@@ -3867,7 +3867,7 @@ def _learned_cast_iron() -> object:
     """
     import math
 
-    from custom_components.advanced_climate.learning import ThermalLearner
+    from custom_components.hush_climate.learning import ThermalLearner
 
     learner = ThermalLearner()
     t0 = datetime(2026, 10, 1, tzinfo=dt_util.UTC)

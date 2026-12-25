@@ -323,7 +323,7 @@ async def test_seen_heating_is_saved(
     )
     assert "climate.onoff" in room.reports_heating
     await _tick(hass, freezer, 60)
-    saved = next(v for k, v in hass_storage.items() if k.startswith("advanced_climate."))["data"][
+    saved = next(v for k, v in hass_storage.items() if k.startswith("hush_climate."))["data"][
         "rooms"
     ]
     assert any("climate.onoff" in r.get("reports_heating", []) for r in saved.values())

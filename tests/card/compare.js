@@ -190,7 +190,7 @@ async function pool(items, n, fn) {
   const only = opt("--only");
   const full = args.includes("--full");
   // The panel only when the base has one (it came with 2.7.0a2).
-  const panel = fs.existsSync(path.join(baseDir, "custom_components/advanced_climate/www/shc/panel.js")) ? PANEL : [];
+  const panel = fs.existsSync(path.join(baseDir, "custom_components/hush_climate/www/hcc/panel.js")) ? PANEL : [];
   if (!panel.length) console.log("the base has no panel: the panel scenes are left out");
   const scenes = [...SCENES, ...ACTIONS, ...panel].filter((s) => !only || s[0].includes(only));
   const jobs = [];

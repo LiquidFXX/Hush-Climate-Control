@@ -16,7 +16,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.advanced_climate.const import (
+from custom_components.hush_climate.const import (
     DOMAIN,
     OVERRIDE_HOURS_MAX,
     OVERRIDE_HOURS_MIN,

@@ -67,7 +67,7 @@ const editorForm = async (p) => {
     const ha = document.createElement("home-assistant");
     ha.hass = card.hass;
     document.body.appendChild(ha);
-    const C = customElements.get("smart-heating-control-card");
+    const C = customElements.get("hush-climate-card");
     const form = C.getConfigForm();
     window.calls.form = { stub: C.getStubConfig(), schema: form.schema, labels: form.schema.map((f) => form.computeLabel(f)) };
     ha.remove();

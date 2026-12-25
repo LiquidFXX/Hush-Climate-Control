@@ -6,7 +6,7 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 
-from custom_components.advanced_climate.learning import ThermalLearner, ThermalModel
+from custom_components.hush_climate.learning import ThermalLearner, ThermalModel
 from tests.ha.test_ha_setup import _setup, _tick
 
 TEMP = {"unit_of_measurement": "°C"}

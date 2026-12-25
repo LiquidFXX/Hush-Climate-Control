@@ -12,8 +12,8 @@ import sys
 import types
 from pathlib import Path
 
-_PKG = "advanced_climate_pure"
-_PATH = Path(__file__).resolve().parent.parent / "custom_components" / "advanced_climate"
+_PKG = "hush_climate_pure"
+_PATH = Path(__file__).resolve().parent.parent / "custom_components" / "hush_climate"
 
 if _PKG not in sys.modules:
     package = types.ModuleType(_PKG)

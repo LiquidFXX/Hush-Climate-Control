@@ -79,7 +79,7 @@ test("editor: the periods of the heating time in the language of the user", asyn
     const ha = document.createElement("home-assistant");
     ha.hass = { locale: { language: "de" } };
     document.body.appendChild(ha);
-    const form = customElements.get("smart-heating-control-card").getConfigForm();
+    const form = customElements.get("hush-climate-card").getConfigForm();
     ha.remove();
     return form.schema.find((f) => f.name === "runtime_period").selector.select.options.map((o) => o.label);
   });
@@ -88,7 +88,7 @@ test("editor: the periods of the heating time in the language of the user", asyn
 
 test("editor: a switch not set shows what the card does (issue #19)", async (p) => {
   const fields = await p.evaluate(() => {
-    const form = customElements.get("smart-heating-control-card").getConfigForm();
+    const form = customElements.get("hush-climate-card").getConfigForm();
     const flat = (s) => s.flatMap((f) => (f.schema ? flat(f.schema) : [f]));
     return Object.fromEntries(flat(form.schema).map((f) => [f.name, f.default]));
   });
@@ -120,7 +120,7 @@ test("editor: the title hidden by its switch, or by an empty title in YAML (issu
 });
 
 test("editor: the rooms chosen are dragged into the order of the card (issue #20)", async (p) => {
-  const rooms = await p.evaluate(() => customElements.get("smart-heating-control-card").getConfigForm().schema.find((f) => f.name === "rooms").selector.entity);
+  const rooms = await p.evaluate(() => customElements.get("hush-climate-card").getConfigForm().schema.find((f) => f.name === "rooms").selector.entity);
   eq(rooms.multiple && rooms.reorder, true, "the list can be reordered");
   // The card keeps the order of the list (not by name).
   await p.evaluate(() => mount({ rooms: ["sensor.office_decision", "sensor.bedroom_decision"] }, { rooms: [{ id: "r1", name: "Bedroom", prefix: "bedroom" }, { id: "r2", name: "Office", prefix: "office" }] }));

@@ -2,7 +2,7 @@
 // the made-up house of pictures.js: the rooms, + / − on the living room, a level
 // for a while, back to automatic, the details and the chart.
 //
-//   SHC_ICONS=<folder of the Material Design Icons> node demo-video.js
+//   HCC_ICONS=<folder of the Material Design Icons> node demo-video.js
 //
 // Needs ffmpeg. Frames are taken as the card plays (in real time), then laid end
 // to end with the time each one stayed on the screen.
@@ -61,7 +61,7 @@ const H = 760;
     };
     const host = document.getElementById("host");
     host.innerHTML = ""; host.style.margin = "12px";
-    window.card = document.createElement("smart-heating-control-card");
+    window.card = document.createElement("hush-climate-card");
     card.setConfig({ collapsed: true }); host.appendChild(card); card.hass = __hass();
   }, [DARK, HOUSE, dress.toString(), STATE_NAMES]);
   await p.waitForTimeout(800);
@@ -140,7 +140,7 @@ const H = 760;
   srv.close?.();
 
   // The frames end to end, each for as long as it stayed.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shc-video-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hcc-video-"));
   const list = [];
   frames.forEach(([t, png], i) => {
     const f = path.join(dir, `f${String(i).padStart(5, "0")}.png`);

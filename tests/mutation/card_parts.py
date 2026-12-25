@@ -1,6 +1,6 @@
 """Split the card modules into groups with about as many mutants each (one job per group).
 
-The card is in modules (custom_components/advanced_climate/www/shc). Each job
+The card is in modules (custom_components/hush_climate/www/hcc). Each job
 mutates a group of modules; the groups are made so that their sizes are about
 equal. A module larger than a group is cut into line ranges (``file:10-200``,
 as Stryker takes them), so one big module never makes a job longer than the
