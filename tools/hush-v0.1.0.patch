@@ -1,0 +1,772 @@
+diff --git a/custom_components/hush_climate/config_flow.py b/custom_components/hush_climate/config_flow.py
+index deaa8fb..c87a4eb 100644
+--- a/custom_components/hush_climate/config_flow.py
++++ b/custom_components/hush_climate/config_flow.py
+@@ -21,6 +21,9 @@ from homeassistant.helpers import entity_registry as er
+ from homeassistant.helpers import selector
+ 
+ from . import alerts as alert_texts
++from .cooling import (
++    CONF_COOLING_ENABLED, CONF_COOLING_LEVELS, COOL_MIN, COOL_MAX, cooling_levels,
++)
+ from .const import (
+     AGG_MEAN,
+     AGG_MEDIAN,
+@@ -315,6 +318,7 @@ TEMP_ABSOLUTE_KEYS = {
+     CONF_BOILER_IDLE_TEMP,
+     CONF_SOURCE_COLD_BELOW,
+     *(f"temp_{p}" for p in PRESETS),
++    *(f"cool_{p}" for p in PRESETS),
+ }
+ TEMP_DELTA_KEYS = {
+     CONF_CUTOFF_HYSTERESIS,
+@@ -2108,6 +2112,24 @@ class RoomSubentryFlow(_UnitForms, ConfigSubentryFlow):
+                 fields[vol.Required(f"temp_{preset}", default=levels[preset])] = _number(
+                     low, high, 0.1, "°C"
+                 )
++        climates = self._data.get(CONF_CLIMATES) or []
++        device = self.hass.states.get(climates[0]) if len(climates) == 1 else None
++        can_cool = (
++            source == SOURCE_CLIMATE and d.get(CONF_COMMAND_MODE) == COMMAND_TEMPERATURE
++            and not d.get(CONF_TRV_BOOST) and not self._get_entry().options.get(CONF_BOILER_ENTITY)
++            and device is not None and "cool" in (device.attributes.get("hvac_modes") or [])
++        )
++        if can_cool:
++            fields[vol.Optional(CONF_COOLING_ENABLED, default=bool(d.get(CONF_COOLING_ENABLED, False)))] = _bool()
++            cool = cooling_levels(self._data.get(CONF_COOLING_LEVELS))
++            house = getattr(self._get_entry(), "runtime_data", None)
++            room = house.rooms.get(self._subentry_id) if house and self._subentry_id else None
++            if room is not None:
++                cool.update(room.cooling_levels)
++            for p in PRESETS:
++                key = f"cool_{p}"
++                fields[vol.Optional(key, default=_shown({key: cool[p]}, self._unit())[key])] = _number(
++                    COOL_MIN, COOL_MAX, 0.1, "°C")
+         schema = vol.Schema(fields)
+         if not fields:
+             # Generic Thermostat in a house without nearby zones: nothing to ask.
+@@ -2169,6 +2191,13 @@ class RoomSubentryFlow(_UnitForms, ConfigSubentryFlow):
+                 self._data[CONF_LEVELS] = {p: float(kept[f"temp_{p}"]) for p in PRESETS}
+             else:
+                 self._data.pop(CONF_LEVELS, None)
++            if can_cool and CONF_COOLING_ENABLED in user_input:
++                self._data[CONF_COOLING_ENABLED] = bool(user_input[CONF_COOLING_ENABLED])
++                kept_cool = self._kept({f"cool_{p}": user_input[f"cool_{p}"]
++                                       for p in PRESETS if f"cool_{p}" in user_input})
++                self._data[CONF_COOLING_LEVELS] = cooling_levels({
++                    **cool, **{p: kept_cool[f"cool_{p}"] for p in PRESETS if f"cool_{p}" in kept_cool}
++                })
+             if nearby:
+                 self._data[CONF_NEARBY_MODE] = user_input[CONF_NEARBY_MODE]
+                 self._data[CONF_NEARBY_LIMIT] = bool(user_input.get(CONF_NEARBY_LIMIT, False))
+diff --git a/custom_components/hush_climate/cooling.py b/custom_components/hush_climate/cooling.py
+new file mode 100644
+index 0000000..366ca16
+--- /dev/null
++++ b/custom_components/hush_climate/cooling.py
+@@ -0,0 +1,112 @@
++"""Opt-in native cooling for independent, single-setpoint thermostats.
++
++All profile targets are stored in Celsius. We deliberately never select HVAC
++modes here: the user selects Heat or Cool on the thermostat. Auto/range/off
++are held without commands rather than guessing a season or a setpoint.
++"""
++from __future__ import annotations
++
++import math
++from collections.abc import Mapping
++
++from .const import (
++    MODE_AWAY, MODE_OFF, MODE_VACATION, PRESENCE_FAR, PRESENCE_NEARBY,
++    PRESET_AWAY, PRESET_ECO, PRESETS, RULE_HOUSE_AWAY, RULE_NEARBY,
++    RULE_OVERRIDE, RULE_PAUSE, RULE_ROOM_USERS, RULE_SCHEDULE, RULE_UNOCCUPIED,
++    RULE_VACATION, RULE_WINDOW,
++)
++from .engine import Decision, KIND_NONE, KIND_TEMPERATURE, Target
++
++CONF_COOLING_ENABLED = "native_cooling_enabled"
++CONF_COOLING_LEVELS = "cooling_levels"
++DEFAULT_COOLING_LEVELS = dict(zip(
++    ("home", "sleep", "eco", "away", "comfort", "activity"),
++    ((f - 32) / 1.8 for f in (70, 70, 72, 74, 70, 70)), strict=True,
++))
++COOL_MIN = 16.0
++COOL_MAX = 32.0
++
++
++def cooling_levels(values: Mapping | None = None) -> dict[str, float]:
++    """Load independent levels, accepting only finite validated values."""
++    result = dict(DEFAULT_COOLING_LEVELS)
++    for preset, value in (values or {}).items():
++        if preset in PRESETS and isinstance(value, (int, float)) and not isinstance(value, bool):
++            if math.isfinite(value) and COOL_MIN <= value <= COOL_MAX:
++                result[preset] = float(value)
++    return result
++
++
++def operation(enabled: bool, eligible: bool, mode: str | None,
++              supported: list[str] | None, setpoint: float | None) -> str:
++    """Preserve legacy behavior unless opted in; ambiguous modes fail closed."""
++    if not enabled:
++        return "legacy"
++    if not eligible or not supported or "cool" not in supported:
++        return "hold"
++    if mode == "heat" and "heat" in supported:
++        return "heat"
++    if mode == "cool" and setpoint is not None and math.isfinite(setpoint):
++        return "cool"
++    return "hold"
++
++
++def decision_for_cooling(
++    *, mode: str, paused: bool, window_open: bool, override_active: bool,
++    vacation: bool, presence: str, arriving: bool, room_users: str | None,
++    unoccupied: bool, sensor_failed: bool, preset: str | None,
++    levels: Mapping[str, float],
++) -> Decision:
++    """Use schedule/presence roles, but never heating-season or frost targets."""
++    def hold(rule: str, reason: str) -> Decision:
++        return Decision(rule, Target(KIND_NONE), reason, key="cooling_hold")
++
++    if paused:
++        return hold(RULE_PAUSE, "Cooling: paused; thermostat retains its setpoint")
++    if mode == MODE_OFF:
++        return hold(RULE_PAUSE, "Cooling control suspended in Off; thermostat retains its setpoint")
++    if window_open:
++        return hold(RULE_WINDOW, "Cooling control suspended: window open; thermostat retains its setpoint")
++    if override_active:
++        return hold(RULE_OVERRIDE, "Cooling: manual change is respected")
++    if preset not in levels:
++        return hold(RULE_SCHEDULE, "Cooling: no active cooling schedule")
++    rule = RULE_SCHEDULE
++    if mode == MODE_VACATION or vacation:
++        preset, rule = PRESET_AWAY, RULE_VACATION
++    elif mode == MODE_AWAY or (presence == PRESENCE_FAR and not arriving):
++        preset, rule = PRESET_AWAY, RULE_HOUSE_AWAY
++    elif room_users == PRESENCE_FAR:
++        preset, rule = PRESET_AWAY, RULE_ROOM_USERS
++    elif (presence == PRESENCE_NEARBY and not arriving) or room_users == PRESENCE_NEARBY:
++        if levels[PRESET_ECO] > levels[preset]:
++            preset = PRESET_ECO
++        rule = RULE_NEARBY
++    elif unoccupied or sensor_failed:
++        if levels[PRESET_ECO] > levels[preset]:
++            preset = PRESET_ECO
++        rule = RULE_UNOCCUPIED
++    return Decision(rule, Target(KIND_TEMPERATURE, preset=preset, temperature=levels[preset]),
++                    f"Cooling: {preset}", key="cooling_profile", params={"preset": preset})
++
++
++def device_target(celsius: float, *, fahrenheit: bool, minimum: float | None,
++                  maximum: float | None, step: float | None) -> float | None:
++    """Constrain the native single setpoint to both safe and device ranges."""
++    if not math.isfinite(celsius):
++        return None
++    convert = (lambda x: x * 1.8 + 32) if fahrenheit else (lambda x: x)
++    low, high = convert(COOL_MIN), convert(COOL_MAX)
++    if minimum is not None and math.isfinite(minimum):
++        low = max(low, minimum)
++    if maximum is not None and math.isfinite(maximum):
++        high = min(high, maximum)
++    if low > high:
++        return None
++    target = max(low, min(high, convert(celsius)))
++    if step is not None and math.isfinite(step) and step > 0:
++        lo, hi = math.ceil(low / step - 1e-8), math.floor(high / step + 1e-8)
++        if lo > hi:
++            return None
++        target = max(lo, min(hi, round(target / step))) * step
++    return round(target, 3)
+diff --git a/custom_components/hush_climate/manifest.json b/custom_components/hush_climate/manifest.json
+index e429f79..83047e9 100644
+--- a/custom_components/hush_climate/manifest.json
++++ b/custom_components/hush_climate/manifest.json
+@@ -25,5 +25,5 @@
+   "iot_class": "calculated",
+   "issue_tracker": "https://github.com/LiquidFXX/Hush-Climate-Control/issues",
+   "requirements": [],
+-  "version": "0.0.1a1"
++  "version": "0.1.0"
+ }
+diff --git a/custom_components/hush_climate/number.py b/custom_components/hush_climate/number.py
+index b314818..12b7691 100644
+--- a/custom_components/hush_climate/number.py
++++ b/custom_components/hush_climate/number.py
+@@ -11,6 +11,7 @@ from homeassistant.helpers import entity_registry as er
+ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+ 
+ from . import AdvancedClimateConfigEntry
++from .cooling import COOL_MIN, COOL_MAX
+ from .const import CONF_NEARBY_MODE, DOMAIN, NEARBY_TEMPERATURE, PRESETS
+ from .entity import RoomEntity
+ from .room import Room
+@@ -69,7 +70,7 @@ class LevelNumber(RoomEntity, NumberEntity):
+         # (Rounded to 6 decimals first: 44.6 * 10 is 446.00000000000006.)
+         return (
+             math.ceil(
+-                round(float(from_celsius(self.room.frost_temp(), self.room.house.unit)) * 10, 6)
++                round(float(from_celsius((COOL_MIN if self.preset != "nearby" and getattr(self.room, "climate_operation", "legacy") == "cool" else self.room.frost_temp()), self.room.house.unit)) * 10, 6)
+             )
+             / 10
+         )
+@@ -80,7 +81,7 @@ class LevelNumber(RoomEntity, NumberEntity):
+         # Rounded down to the step, so the highest value is not above the maximum.
+         return (
+             math.floor(
+-                round(float(from_celsius(self.room.max_temp(), self.room.house.unit)) * 10, 6)
++                round(float(from_celsius((COOL_MAX if self.preset != "nearby" and getattr(self.room, "climate_operation", "legacy") == "cool" else self.room.max_temp()), self.room.house.unit)) * 10, 6)
+             )
+             / 10
+         )
+@@ -88,7 +89,10 @@ class LevelNumber(RoomEntity, NumberEntity):
+     @property
+     def native_value(self) -> float:
+         """Current value."""
+-        value = self.room.nearby_temp if self.preset == "nearby" else self.room.levels[self.preset]
++        value = self.room.nearby_temp if self.preset == "nearby" else (
++            self.room.cooling_levels[self.preset] if getattr(self.room, "climate_operation", "legacy") == "cool"
++            else self.room.levels[self.preset]
++        )
+         return round(float(from_celsius(value, self.room.house.unit)), 1)
+ 
+     async def async_set_native_value(self, value: float) -> None:
+diff --git a/custom_components/hush_climate/room.py b/custom_components/hush_climate/room.py
+index 963b8ae..89510b1 100644
+--- a/custom_components/hush_climate/room.py
++++ b/custom_components/hush_climate/room.py
+@@ -121,6 +121,10 @@ from .const import (
+     VALVE_EXERCISE_SECONDS,
+     WEEKDAYS,
+ )
++from .cooling import (
++    CONF_COOLING_ENABLED, CONF_COOLING_LEVELS, cooling_levels,
++    decision_for_cooling, operation,
++)
+ from .device_echo import DeviceLimits, SentValues
+ from .engine import (
+     KIND_NONE,
+@@ -254,6 +258,16 @@ class Room(RoomDevices, RoomOverride, RoomOptimal, RoomAlerts, RoomStatus):
+                 if preset in PRESETS and value is not None:
+                     self.levels[preset] = float(value)
+         self.levels_config: dict[str, float] | None = configured
++        self.cooling_enabled = bool(self.config.get(CONF_COOLING_ENABLED, False))
++        self.cooling_levels_config = self.config.get(CONF_COOLING_LEVELS)
++        saved_cooling = stored.get("cooling_levels")
++        if self.cooling_levels_config != stored.get("cooling_levels_config"):
++            saved_cooling = self.cooling_levels_config
++        self.cooling_levels = cooling_levels(saved_cooling)
++        self.cooling_runtime_s = float(stored.get("cooling_runtime_s", 0))
++        self._cooling_since: datetime | None = None
++        self._last_operation: str | None = None
++        self.cooling = False
+         self.nearby_temp: float = float(
+             stored.get("nearby_temp", self.config.get(CONF_NEARBY_TEMP) or 17.0)
+         )
+@@ -544,6 +558,9 @@ class Room(RoomDevices, RoomOverride, RoomOptimal, RoomAlerts, RoomStatus):
+         return {
+             "levels": self.levels,
+             "levels_config": self.levels_config,
++            "cooling_levels": self.cooling_levels,
++            "cooling_levels_config": self.cooling_levels_config,
++            "cooling_runtime_s": round(self.cooling_runtime_s, 1),
+             "nearby_temp": self.nearby_temp,
+             "override": override,
+             "child_lock": self.child_lock,
+@@ -690,8 +707,27 @@ class Room(RoomDevices, RoomOverride, RoomOptimal, RoomAlerts, RoomStatus):
+             used |= {slot.preset for slots in self.schedule.profiles.values() for slot in slots}
+         return [p for p in PRESETS if p in used]
+ 
++    @property
++    def climate_operation(self) -> str:
++        """Opt-in follows the actual thermostat mode, not the heating season."""
++        if not getattr(self, "cooling_enabled", False):
++            return "legacy"
++        eligible = (
++            self.source == SOURCE_CLIMATE and self.command_mode == COMMAND_TEMPERATURE
++            and len(self.climates) == 1 and not self.switches and not self.boost
++            and not self.house.options.get(CONF_BOILER_ENTITY)
++            and not self.config.get(CONF_CIRCUIT)
++        )
++        state = self.hass.states.get(self.climates[0]) if eligible else None
++        if not valid(state):
++            return "hold"
++        return operation(True, eligible, state.state, state.attributes.get("hvac_modes"),
++                         finite(state.attributes.get(ATTR_TEMPERATURE)))
++
+     def level_temp(self, preset: str) -> float | None:
+         """Return the temperature of a level, if known."""
++        if self.climate_operation == "cool":
++            return self.cooling_levels.get(preset)
+         if preset == PRESET_FROST:
+             return self.frost_temp()  # a day without an active profile
+         if preset not in PRESETS:
+@@ -770,6 +806,11 @@ class Room(RoomDevices, RoomOverride, RoomOptimal, RoomAlerts, RoomStatus):
+         is no choice for after the pause. Its values are not ours any more, so
+         the decision is sent again when the pause ends.
+         """
++        if getattr(self, "cooling_enabled", False) and old is not None and new is not None and old.state != new.state:
++            # Mode is always the user's choice. Do not carry a heating override into cooling.
++            self.sent.forget(entity_id)
++            self.clear_override()
++            return
+         if self.house.paused:
+             self.sent.forget(entity_id)
+             return
+@@ -1051,7 +1092,7 @@ class Room(RoomDevices, RoomOverride, RoomOptimal, RoomAlerts, RoomStatus):
+         if not as_list(self.config.get(CONF_OCCUPANCY_SENSORS)):
+             return
+         new, old = self.level_temp(preset), self.level_temp(previous)
+-        if new is not None and old is not None and new > old:
++        if new is not None and old is not None and (new < old if self.climate_operation == "cool" else new > old):
+             self._last_occupied = now
+             self._present_since = None
+             self._occupancy_restored = False
+@@ -1307,7 +1348,20 @@ class Room(RoomDevices, RoomOverride, RoomOptimal, RoomAlerts, RoomStatus):
+         self._update_temperature(now)
+         self._update_window(now)
+         self._account_runtime(now)
+-
++        mode = self.climate_operation
++        if getattr(self, "cooling_enabled", False):
++            if ((self._last_operation is not None and mode != self._last_operation)
++                or (self._last_operation is None and self.override is not None
++                    and ((mode == "cool") != (self.override.get("operation") == "cool")))):
++                self.clear_override()
++            self._last_operation = mode
++            if self._cooling_since is not None:
++                self.cooling_runtime_s += max(0, (now - self._cooling_since).total_seconds())
++            self._cooling_since = None
++            self.cooling = False
++            if mode != "heat":
++                await self._async_evaluate_cooling(now, mode)
++                return
+         state = self._advanced(now, self._schedule_lookup(now))
+         self.schedule_state = state
+         self._note_schedule_step(now, state)
+@@ -1358,6 +1412,63 @@ class Room(RoomDevices, RoomOverride, RoomOptimal, RoomAlerts, RoomStatus):
+         self._check_alerts(now)
+         self.next_wakeup = self._next_wakeup(now, state)
+ 
++    async def _async_evaluate_cooling(self, now: datetime, mode: str) -> None:
++        """Cooling has no boiler, valve boost, heating safety setpoints or heat learning."""
++        house = self.house
++        if self._verify_unsub:
++            self._verify_unsub()
++            self._verify_unsub = None
++        self.not_accepted.clear()
++        self.house.clear_alert(f"verify_{self.id}")
++        self.heat_demand = self.heating = False
++        self._heating_since = None
++        self._boost_demand = self._boosted = False
++        self._exercise_until = None
++        self.next_estimate = None
++        self.learner.cancel()
++        state = self._advanced(now, self._schedule_lookup(now))
++        self.schedule_state = state
++        self._note_schedule_step(now, state)
++        preset = self._calendar_preset() or (state.preset if state else None)
++        users = self._room_users(now)
++        vacation = house.vacation_active(now)
++        signature = ("cooling", mode, house.mode, house.presence_state, users,
++                     vacation, preset, state.profile if state else None, self.window_open)
++        self.signature = signature
++        self._check_override(now, signature)
++        if mode == "cool":
++            decision = decision_for_cooling(
++                mode=MODE_AUTO if house.guest and house.mode in (MODE_AWAY, MODE_VACATION) else house.mode,
++                paused=house.paused, window_open=self.window_open,
++                override_active=self.override_active, vacation=vacation and not house.guest,
++                presence=house.presence_state or PRESENCE_HOME, arriving=house.arriving,
++                room_users=users, unoccupied=self._room_unoccupied(now),
++                sensor_failed=self.sensor_failed, preset=preset, levels=self.cooling_levels,
++            )
++            if decision.rule == RULE_OVERRIDE:
++                manual = self._override_target()
++                if manual is not None:
++                    value = self._resolve_temperature(manual)
++                    if value is not None:
++                        decision.target = Target(KIND_TEMPERATURE, preset=manual.preset, temperature=value)
++            self.cooling = any(
++                valid(device) and device.attributes.get("hvac_action") == "cooling"
++                for eid in self.climates if (device := self.hass.states.get(eid)) is not None
++            )
++            self._cooling_since = now if self.cooling else None
++        else:
++            decision = Decision(RULE_PAUSE, Target(KIND_NONE),
++                                "Native climate control suspended: select Heat or Cool on the thermostat",
++                                key="cooling_hold")
++        self._note_decision(decision)
++        self._record(decision, now)
++        self.decision = decision
++        self.target_temperature = self._resolve_temperature(decision.target)
++        if mode == "cool" and decision.target.kind == KIND_TEMPERATURE:
++            await self._async_apply_cooling(decision.target.temperature)
++        self._force_apply = False
++        self.next_wakeup = self._next_wakeup(now, state)
++
+     def _schedule_preset(
+         self, now: datetime, state: ScheduleState | None
+     ) -> tuple[str | None, str]:
+@@ -1795,6 +1906,9 @@ class Room(RoomDevices, RoomOverride, RoomOptimal, RoomAlerts, RoomStatus):
+ 
+     def _update_demand(self) -> None:
+         """Whether the room asks for heat (hvac_action, else the hysteresis; relays: on)."""
++        if getattr(self, "cooling_enabled", False) and self.climate_operation not in ("heat", "legacy"):
++            self.heat_demand = self.heating = False
++            return
+         demand = False
+         if self._exercise_until is not None or self.opened_for_source:
+             # The valves are exercised, or kept open or topped up for the heat
+diff --git a/custom_components/hush_climate/room_devices.py b/custom_components/hush_climate/room_devices.py
+index f06d3ef..9f4e187 100644
+--- a/custom_components/hush_climate/room_devices.py
++++ b/custom_components/hush_climate/room_devices.py
+@@ -60,6 +60,7 @@ from .const import (
+     SOURCE_SWITCH,
+     VERIFY_DELAY,
+ )
++from .cooling import COOL_MAX, COOL_MIN, device_target
+ from .device_echo import close, limit_kind, step_margin
+ from .engine import (
+     KIND_NONE,
+@@ -74,6 +75,7 @@ from .room_common import (
+ )
+ from .util import (
+     as_list,
++    is_fahrenheit,
+     call_service,
+     climate_temp,
+     delta_from_celsius,
+@@ -113,6 +115,7 @@ COMMAND_CALM = timedelta(hours=1)
+ _APPLYING: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+     "hush_climate_applying", default=None
+ )
++_COOLING_COMMAND = contextvars.ContextVar("hush_cooling_command", default=False)
+ 
+ 
+ async def _at_once(*calls: Any) -> list[Any]:
+@@ -152,11 +155,41 @@ class RoomDevices:
+             rule = self.decision.rule
+         return self.house.paused and rule not in (RULE_PAUSE, RULE_SAFETY, RULE_MAX)
+ 
++    async def _async_apply_cooling(self, temperature: float | None) -> bool:
++        """Only send a single cooling setpoint; the thermostat owns compressor cycling."""
++        if temperature is None or self.climate_operation != "cool" or self.house.paused:
++            return False
++        eid = self.climates[0]
++        state = self.hass.states.get(eid)
++        if not valid(state) or state.state != "cool":
++            return False
++        value = device_target(
++            temperature, fahrenheit=is_fahrenheit(system_unit(self.hass)),
++            minimum=float_attr(state, "min_temp"), maximum=float_attr(state, "max_temp"),
++            step=float_attr(state, "target_temp_step"),
++        )
++        if value is None or close(state.attributes.get(ATTR_TEMPERATURE), value, step_margin(state)):
++            return False
++        token = _COOLING_COMMAND.set(True)
++        try:
++            return await self._send(eid, "set_temperature", ATTR_TEMPERATURE, value)
++        finally:
++            _COOLING_COMMAND.reset(token)
++
+     async def _call(self, domain: str, service: str, data: dict[str, Any]) -> bool:
+         """Call a service with the context of the integration; False when it fails.
+ 
+         A device getting too many commands (a loop) gets none for a while.
+         """
++        if getattr(self, "cooling_enabled", False):
++            mode = self.climate_operation
++            if _COOLING_COMMAND.get():
++                if mode != "cool" or self.house.paused or self.window_open:
++                    return False
++                if domain != "climate" or service != "set_temperature":
++                    return False
++            elif mode != "heat":
++                return False
+         if self._held_by_pause():
+             return False
+         entity_id = data.get(ATTR_ENTITY_ID)
+@@ -1431,6 +1464,8 @@ class RoomDevices:
+         """Set the temperature of a custom level."""
+         if preset == "nearby":
+             self.nearby_temp = value
++        elif getattr(self, "cooling_enabled", False) and self.climate_operation == "cool":
++            self.cooling_levels[preset] = min(COOL_MAX, max(COOL_MIN, value))
+         else:
+             self.levels[preset] = value
+         await self.house.async_evaluate_or_notify()
+diff --git a/custom_components/hush_climate/room_override.py b/custom_components/hush_climate/room_override.py
+index 0cb812a..df2c95e 100644
+--- a/custom_components/hush_climate/room_override.py
++++ b/custom_components/hush_climate/room_override.py
+@@ -20,6 +20,7 @@ from homeassistant.const import (
+ from homeassistant.core import Event, State
+ from homeassistant.util import dt as dt_util
+ 
++from .cooling import COOL_MIN, COOL_MAX
+ from .const import (
+     CONF_DEVICE_CHANGE,
+     CONF_OVERRIDE_HOURS,
+@@ -250,7 +251,10 @@ class RoomOverride:
+         (not in a pause, with a window open, in mode Off...).
+         """
+         if target.kind == KIND_TEMPERATURE and target.temperature is not None:
+-            limited = min(max(target.temperature, self.frost_temp()), self.max_temp())
++            if getattr(self, "cooling_enabled", False) and self.climate_operation == "cool":
++                limited = min(max(target.temperature, COOL_MIN), COOL_MAX)
++            else:
++                limited = min(max(target.temperature, self.frost_temp()), self.max_temp())
+             target = Target(KIND_TEMPERATURE, preset=target.preset, temperature=limited)
+         text = target.describe(self.house.unit)
+         if source_device is None:
+@@ -288,6 +292,7 @@ class RoomOverride:
+         until = now + timedelta(hours=hours) if hours else None
+         self.override = {
+             "description": description if source is None else f"{description} ({source})",
++            **({"operation": self.climate_operation} if getattr(self, "cooling_enabled", False) else {}),
+             "since": now,
+             "until": until,
+             "mode": OVERRIDE_FIXED if until else OVERRIDE_NEXT,
+diff --git a/custom_components/hush_climate/sensor.py b/custom_components/hush_climate/sensor.py
+index d8c0ae2..3ec7d0d 100644
+--- a/custom_components/hush_climate/sensor.py
++++ b/custom_components/hush_climate/sensor.py
+@@ -17,6 +17,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+ from homeassistant.util import dt as dt_util
+ 
+ from . import AdvancedClimateConfigEntry
++from .cooling import COOL_MIN, COOL_MAX
+ from .const import (
+     CONF_CUTOFF_ENABLED,
+     CONF_CUTOFF_HYSTERESIS,
+@@ -318,6 +319,14 @@ class DecisionSensor(RoomEntity, SensorEntity):
+             # Held higher by the minimum of the thermostat entity (None: as targeted).
+             "held_at": _t(room.held_at(), unit, 1),
+             "current_temperature": _t(room.current_temp, unit),
++            **({
++                "native_cooling_enabled": True,
++                "climate_operation": getattr(room, "climate_operation", "legacy"),
++                "cooling": room.cooling,
++                "cooling_runtime_minutes": round(room.cooling_runtime_s / 60, 1),
++                "heating_levels": {p: _t(room.levels[p], unit, 1) for p in PRESETS},
++                "cooling_levels": {p: _t(room.cooling_levels[p], unit, 1) for p in PRESETS},
++            } if getattr(room, "cooling_enabled", False) else {}),
+             "offsets": [[label, _d(delta, unit)] for label, delta in decision.offsets]
+             if decision
+             else [],
+@@ -353,18 +362,18 @@ class DecisionSensor(RoomEntity, SensorEntity):
+             "optimal_stop_max": float(room.config[CONF_OPTIMAL_STOP_MINUTES])
+             if room.config[CONF_OPTIMAL_STOP]
+             else None,
+-            "min_temperature": _t(room.frost_temp(), unit, 1),
+-            "max_temperature": _t(room.max_temp(), unit, 1),
++            "min_temperature": _t(COOL_MIN if getattr(room, "climate_operation", "legacy") == "cool" else room.frost_temp(), unit, 1),
++            "max_temperature": _t(COOL_MAX if getattr(room, "climate_operation", "legacy") == "cool" else room.max_temp(), unit, 1),
+             "climate_entities": room.climates,
+             "device_preset": room.device_preset(),
+             "trv_boost": _boost(room, unit),
+             "device_level": room.level_of_device_preset(room.device_preset()),
+-            "time_to_target": room.time_to_target(room.house.outdoor_now),
++            "time_to_target": None if getattr(room, "climate_operation", "legacy") == "cool" else room.time_to_target(room.house.outdoor_now),
+             # Warming (1), cooling (−1) or steady (0) over the last 30 minutes.
+             "temperature_trend": room.trend.direction(dt_util.utcnow()),
+             "stop_forecast": _forecast(room, unit),
+             "next_estimate": _estimate(room, unit),
+-            "no_heat_reason": room.no_heat_reason(),
++            "no_heat_reason": None if getattr(room, "climate_operation", "legacy") == "cool" else room.no_heat_reason(),
+             # How the optimal start got to the level: early (until its time), late (while it heats), reached late.
+             "preheat": _preheat(room, unit),
+             "hold_until": iso(room.hold_until(dt_util.utcnow())),
+diff --git a/custom_components/hush_climate/strings.json b/custom_components/hush_climate/strings.json
+index ac5bdc7..12d4584 100644
+--- a/custom_components/hush_climate/strings.json
++++ b/custom_components/hush_climate/strings.json
+@@ -600,6 +600,13 @@
+             "device_away": "Thermostat preset for 'away'",
+             "device_comfort": "Thermostat preset for 'comfort'",
+             "device_activity": "Thermostat preset for 'activity'",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperature of 'home'",
+             "temp_sleep": "Temperature of 'sleep'",
+             "temp_eco": "Temperature of 'eco'",
+diff --git a/custom_components/hush_climate/translations/en-GB.json b/custom_components/hush_climate/translations/en-GB.json
+index 903d190..f56624c 100644
+--- a/custom_components/hush_climate/translations/en-GB.json
++++ b/custom_components/hush_climate/translations/en-GB.json
+@@ -600,6 +600,13 @@
+             "device_away": "Thermostat preset for 'away'",
+             "device_comfort": "Thermostat preset for 'comfort'",
+             "device_activity": "Thermostat preset for 'activity'",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperature of 'home'",
+             "temp_sleep": "Temperature of 'sleep'",
+             "temp_eco": "Temperature of 'eco'",
+diff --git a/custom_components/hush_climate/translations/en.json b/custom_components/hush_climate/translations/en.json
+index ac5bdc7..12d4584 100644
+--- a/custom_components/hush_climate/translations/en.json
++++ b/custom_components/hush_climate/translations/en.json
+@@ -600,6 +600,13 @@
+             "device_away": "Thermostat preset for 'away'",
+             "device_comfort": "Thermostat preset for 'comfort'",
+             "device_activity": "Thermostat preset for 'activity'",
++            "native_cooling_enabled": "Enable native cooling (follow thermostat mode)",
++            "cool_home": "Cooling temperature of 'home'",
++            "cool_sleep": "Cooling temperature of 'sleep'",
++            "cool_eco": "Cooling temperature of 'eco'",
++            "cool_away": "Cooling temperature of 'away'",
++            "cool_comfort": "Cooling temperature of 'comfort'",
++            "cool_activity": "Cooling temperature of 'activity'",
+             "temp_home": "Temperature of 'home'",
+             "temp_sleep": "Temperature of 'sleep'",
+             "temp_eco": "Temperature of 'eco'",
+diff --git a/custom_components/hush_climate/www/hcc/card.js b/custom_components/hush_climate/www/hcc/card.js
+index 421389f..2da094f 100644
+--- a/custom_components/hush_climate/www/hcc/card.js
++++ b/custom_components/hush_climate/www/hcc/card.js
+@@ -27,7 +27,7 @@ import { esc } from "./core/format.js";
+ import { languageOf, TEXT } from "./core/i18n.js";
+ import { STYLE } from "./core/style.js";
+ 
+-const CARD_VERSION = "0.0.1a1";
++const CARD_VERSION = "0.1.0";
+ 
+ class HushClimateControlCard extends HccBase {
+   /** Visual editor of the card (Home Assistant form). */
+diff --git a/custom_components/hush_climate/www/hcc/room/compact.js b/custom_components/hush_climate/www/hcc/room/compact.js
+index f3f713f..0423e22 100644
+--- a/custom_components/hush_climate/www/hcc/room/compact.js
++++ b/custom_components/hush_climate/www/hcc/room/compact.js
+@@ -16,7 +16,7 @@ export const CompactMixin = (Base) =>
+       return `<section class="block room folded ${this._alertLevel(a)}" style="--c:${color}">
+           <button class="frow" data-action="fold" data-key="room-${esc(a.room_id)}" aria-expanded="false">
+             ${this._gauge(a, null, 60, false, stateObj)}
+-            <span class="ftext"><span class="fname"><span class="name">${esc(a.room_name)}</span></span>
++            <span class="ftext"><span class="fname"><span class="name">${esc(a.room_name)}${a.climate_operation === "cool" ? " · Cool" : a.climate_operation === "hold" ? " · Held" : ""}</span></span>
+               <span class="freason"><span class="dot"></span><span>${esc(line)}</span></span></span>
+             ${icons ? `<span class="ficons">${icons}</span>` : ""}
+             <span class="chev"></span>
+@@ -42,7 +42,7 @@ export const CompactMixin = (Base) =>
+       const line = this._roomNext(a);
+       return `<button class="tile ${this._alertLevel(a)}" data-action="fold" data-key="room-${esc(a.room_id)}" aria-expanded="false" style="--c:${color}"
+           aria-label="${esc(`${a.room_name}, ${this._temp(a.current_temperature)}, ${this._label(stateObj)}`)}">
+-          <span class="tile-head"><span class="tname"><span class="cname">${esc(a.room_name)}</span></span>${
++          <span class="tile-head"><span class="tname"><span class="cname">${esc(a.room_name)}${a.climate_operation === "cool" ? " · Cool" : a.climate_operation === "hold" ? " · Held" : ""}</span></span>${
+             status ? `<span class="tstats">${status}</span>` : ""
+           }</span>
+           <span class="tile-body">${this._gauge(a, null, 84, false, stateObj)}
+diff --git a/custom_components/hush_climate/www/hcc/room/room.js b/custom_components/hush_climate/www/hcc/room/room.js
+index 96e5c8f..9c5444b 100644
+--- a/custom_components/hush_climate/www/hcc/room/room.js
++++ b/custom_components/hush_climate/www/hcc/room/room.js
+@@ -304,7 +304,7 @@ export const RoomMixin = (Base) =>
+         <div class="room-head">
+           <div class="rh-left">
+             <button class="room-title" data-action="fold" data-key="room-${esc(key)}" aria-expanded="true">
+-              <span class="chev open"></span><span class="name">${esc(a.room_name)}</span>
++              <span class="chev open"></span><span class="name">${esc(a.room_name)}${a.climate_operation === "cool" ? " · Cool" : a.climate_operation === "hold" ? " · Held" : ""}</span>
+             </button>
+           </div>
+           ${
+diff --git a/custom_components/hush_climate/www/hush-climate-card.js b/custom_components/hush_climate/www/hush-climate-card.js
+index ca5c7de..9441811 100644
+--- a/custom_components/hush_climate/www/hush-climate-card.js
++++ b/custom_components/hush_climate/www/hush-climate-card.js
+@@ -7,4 +7,4 @@
+  * also after Home Assistant stops serving the folder of the old version.
+  * What the card exports is passed on for its tests (tests/card/page.html).
+  */
+-export * from "/hush_climate/0.0.1a1/hcc/card.js";
++export * from "/hush_climate/0.1.0/hcc/card.js";
+diff --git a/tests/test_native_cooling.py b/tests/test_native_cooling.py
+new file mode 100644
+index 0000000..8017f94
+--- /dev/null
++++ b/tests/test_native_cooling.py
+@@ -0,0 +1,74 @@
++"""Regression tests for opt-in native cooling policy."""
++import importlib
++import unittest
++
++from tests.pure import const, engine
++
++cool = importlib.import_module(engine.__package__ + ".cooling")
++
++
++class NativeCoolingTests(unittest.TestCase):
++    def decision(self, **changes):
++        args = dict(mode="auto", paused=False, window_open=False,
++                    override_active=False, vacation=False, presence="home",
++                    arriving=False, room_users=None, unoccupied=False,
++                    sensor_failed=False, preset="home", levels=cool.cooling_levels())
++        args.update(changes)
++        return cool.decision_for_cooling(**args)
++
++    def test_legacy_never_changes_operation(self):
++        for mode in ("heat", "cool", "heat_cool", "off", "unavailable"):
++            self.assertEqual(cool.operation(False, False, mode, [], None), "legacy")
++
++    def test_explicit_modes_only(self):
++        supported = ["heat", "cool", "off", "heat_cool"]
++        self.assertEqual(cool.operation(True, True, "heat", supported, 20), "heat")
++        self.assertEqual(cool.operation(True, True, "cool", supported, 24), "cool")
++        for mode in ("heat_cool", "auto", "off", "unavailable", None):
++            self.assertEqual(cool.operation(True, True, mode, supported, 24), "hold")
++        self.assertEqual(cool.operation(True, False, "cool", supported, 24), "hold")
++        self.assertEqual(cool.operation(True, True, "cool", ["heat"], 24), "hold")
++        self.assertEqual(cool.operation(True, True, "cool", supported, None), "hold")
++        self.assertEqual(cool.operation(True, True, "cool", supported, float("nan")), "hold")
++
++    def test_targets_are_independent_and_validated(self):
++        heat = dict(const.DEFAULT_LEVEL_TEMPS)
++        levels = cool.cooling_levels({"home": 24, "sleep": 25, "eco": float("nan"),
++                                      "away": 100, "unknown": 20})
++        self.assertEqual(levels["home"], 24)
++        self.assertEqual(levels["sleep"], 25)
++        self.assertEqual(levels["eco"], cool.DEFAULT_COOLING_LEVELS["eco"])
++        self.assertNotIn("unknown", levels)
++        levels["home"] = 26
++        self.assertEqual(heat, const.DEFAULT_LEVEL_TEMPS)
++        self.assertNotEqual(cool.cooling_levels()["home"], 26)
++
++    def test_schedule_and_summer(self):
++        for preset in const.PRESETS:
++            self.assertEqual(self.decision(preset=preset).target.temperature,
++                             cool.cooling_levels()[preset])
++        self.assertEqual(self.decision(mode="summer").target.kind, engine.KIND_TEMPERATURE)
++
++    def test_presence_raises_not_lowers_cooling_setpoint(self):
++        for kwargs in (dict(presence="nearby"), dict(unoccupied=True),
++                       dict(sensor_failed=True), dict(room_users="nearby")):
++            self.assertEqual(self.decision(**kwargs).target.preset, "eco")
++        self.assertEqual(self.decision(presence="nearby", preset="away").target.preset, "away")
++        for kwargs in (dict(mode="away"), dict(vacation=True), dict(presence="far"),
++                       dict(room_users="far")):
++            self.assertEqual(self.decision(**kwargs).target.preset, "away")
++
++    def test_hold_never_emits_heat_or_off_target(self):
++        for kwargs in (dict(paused=True), dict(window_open=True), dict(mode="off"),
++                       dict(override_active=True), dict(preset=None), dict(preset="frost")):
++            self.assertEqual(self.decision(**kwargs).target.kind, engine.KIND_NONE)
++
++    def test_native_units_step_and_device_bounds(self):
++        self.assertEqual(cool.device_target(22, fahrenheit=True, minimum=50,
++                                            maximum=90, step=1), 72)
++        self.assertEqual(cool.device_target(25.3, fahrenheit=False, minimum=18,
++                                            maximum=24, step=.5), 24)
++        self.assertIsNone(cool.device_target(22, fahrenheit=False, minimum=35,
++                                            maximum=40, step=1))
++        self.assertIsNone(cool.device_target(float("nan"), fahrenheit=False,
++                                            minimum=None, maximum=None, step=None))
